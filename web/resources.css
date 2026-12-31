@@ -1,0 +1,41 @@
+.resourceCost,.costPart{display:flex;align-items:center}
+.resourceCost{gap:5px 16px;line-height:1.45;min-width:0;flex-wrap:wrap;color:#536984;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;text-align:left}
+.costPart{gap:4px;white-space:nowrap}
+.costPart svg{width:17px;height:17px;flex:none}
+.costPart b{font-size:inherit;color:#253e5c;font-weight:650;letter-spacing:0}
+.activityBody>.resourceCost,.vacant>.resourceCost{grid-column:1/-1;margin-top:9px}
+.vacant>.resourceCost{margin-bottom:12px}
+.activity .resourceCost{gap:5px 12px}
+.listRow.entry{height:auto;min-height:74px;padding-block:12px;row-gap:7px}
+.entry>.resourceCost{grid-column:1/-1;margin-left:60px}
+.taskSummary.costSummary{flex-wrap:wrap;row-gap:10px}
+.costDetail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex-basis:100%;width:100%;gap:6px 10px;font-size:13px}
+.costSummary>.costDetail{padding-top:10px;border-top:1px solid #dce7f3}
+.costCaption{grid-column:1/-1;color:#465e7a;font-size:12px;font-weight:600}
+.costDetail .costPart{display:grid;grid-template-columns:auto 1fr;gap:2px 5px;font-size:12px}
+.costDetail .costPart b{grid-column:1/-1;font-size:15px;color:#153657}
+.costDetail .gold{display:flex;grid-column:1/-1;gap:6px}
+.costDetail .gold b{margin-left:3px}
+.form>.costDetail{padding:11px 13px;background:#f4f8fd;border-radius:12px}
+@media(max-width:1100px){
+ .activity .resourceCost{gap:4px 8px}
+ .activity .costPart{gap:3px}
+ .entry>.resourceCost{margin-left:46px}
+}
+@media(max-width:760px){
+ .listRow.entry{row-gap:4px}
+ .entry>.resourceCost,.activityBody>.resourceCost,.vacant>.resourceCost{margin:5px 0 0;grid-column:1/-1;gap:4px 14px}
+ .entry>.resourceCost{grid-row:3}
+ .vacant>.resourceCost{grid-row:4}
+ .resourceCost{font-size:12px}
+ .costSummary>.costDetail{margin:0}
+ .costDetail .costPart b{font-size:14px}
+}
+@media(max-width:389px),(min-width:761px) and (max-width:965px){
+ .entry>.resourceCost,.activityBody>.resourceCost,.vacant>.resourceCost{gap:4px 9px;font-size:11px}
+ .resourceCost:not(.costDetail) .costPart{gap:3px}
+ .costPart svg{width:15px;height:15px}
+ .costDetail{column-gap:4px}
+ .costDetail .costPart b{font-size:12px;letter-spacing:-.15px}
+}
+

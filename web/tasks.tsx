@@ -5,6 +5,7 @@ import {propose,continueTask} from './handoff'
 import {availableAt,effectiveRate} from './sleep'
 import {queueKey} from './queuePlan'
 import {BUILDINGS} from './catalog'
+import {ResourceCost} from './ResourceCost'
 import {Modal,Art,Levels,Xp,Station,when,clock,duration,approximation,getDef,isFree,canStartStep,getNext,type UI} from './shared'
 
 function patch(state:State,id:number,data:Partial<Inst>):State {
@@ -12,7 +13,9 @@ function patch(state:State,id:number,data:Partial<Inst>):State {
 }
 const stopData={inProgress:false,remainingMinutes:null,startedAt:null,endsAt:null,estimated:false,worker:null}
 function TaskSummary({c}:{c:Candidate}){
- return <div className="taskSummary"><Art k={c.key} size={64}/><span className="subjectInfo"><b>{c.label}</b><Levels c={c}/></span><Xp xp={c.xp}/></div>
+ return <div className="taskSummary costSummary"><Art k={c.key} size={64}/><span className="subjectInfo"><b>{c.label}</b><Levels c={c}/></span><Xp xp={c.xp}/>
+  <ResourceCost item={c} full/>
+ </div>
 }
 
 export function PlanInfo({ui,s,projected,trial}:{ui:UI;s:Step;projected?:boolean;trial?:boolean}){
@@ -197,6 +200,7 @@ export function Edit({ui,c}:{ui:UI;c:Candidate}){
      <label className="field">耗时（分钟）<input type="number" min="0.01" max="100000" step="any" placeholder={String(data.minutes)} value={mins} onChange={e=>M(e.target.value)}/></label>
      <label className="field">获得经验<input type="number" min="0" max="10000" placeholder={String(data.xp)} value={xp} onChange={e=>X(e.target.value)}/></label>
     </div>:<span className="note">{duration(restore?defRow[0]:data.minutes)} · {restore?defRow[1]:data.xp} 经验 {known&&!restore?'（已修正）':''}{approximation(state,c.key,target)?'（经验估算）':''}</span>}
+    <ResourceCost item={{key:c.key,to:target}} full/>
     {custom&&<div className="note">修正适用于同类项目升至本级的时间和经验。已设置的完成时间保持不变。</div>}
     {known&&!custom&&<button className="link" type="button" onClick={()=>R(!restore)}><ArrowCounterClockwise/>{restore?'保留我的修正':'恢复此级的默认数据'}</button>}
    </>}

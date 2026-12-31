@@ -116,6 +116,12 @@ def run(apk):
 
     nodes = wait_for("Home and planner controls", home)
     capture("home")
+    tap(nodes, "小加农炮")
+    wait_for("Building upgrade cost in the timer dialog", lambda t:
+             all(s in t for s in ("管理进度", "木材", "石材", "钢材", "1,480,000", "770,000")))
+    capture("cost")
+    shell("input", "keyevent", "KEYCODE_BACK")
+    nodes = wait_for("Back dismisses resource details", lambda t: home(t) and "管理进度" not in t)
     tap(nodes, "设置")
     wait_for("Settings dialog", lambda t: "规划策略" in t and "导出备份" in t)
     capture("settings")

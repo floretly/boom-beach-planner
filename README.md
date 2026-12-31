@@ -12,6 +12,8 @@
 
 ## 构建
 
+从 1.0.2 起，可在工人卡片和升级队列查看各级所需的木材、石材、钢材或金币，点开详情查看精确数额与经验奖励。价格读取逐级表，不影响规划。构建网页后，可在 web 目录执行 `node check-cost.mjs` 验证不同目标等级的显示。
+
 需要 JDK 17、Android SDK 35、Build Tools 35.0.0、Node.js 22 和 Bun 1.3。设置 ANDROID_HOME 和 JAVA_HOME 后执行以下命令。
 
 ```sh

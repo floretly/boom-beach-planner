@@ -6,6 +6,7 @@ const js=(await compiled.outputs[0]!.text()).replace(/<\/script/gi,'<\\/script')
 let css=await readFile('./style.css','utf8')+await readFile('./layout.css','utf8')
 css+=await readFile('./boostRecord.css','utf8')+await readFile('./boost.css','utf8')
 css+=await readFile('./queueBoost.css','utf8')
+css+=await readFile('./resources.css','utf8')
 for(const art of ['island','sprites']){
  const bytes=await readFile(art+'.webp')
  css=css.replaceAll('__'+art+'__','data:image/webp;base64,'+bytes.toString('base64'))

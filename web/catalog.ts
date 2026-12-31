@@ -1,4 +1,4 @@
-// 建筑逐级数据：升级到该等级所需时间(分钟)/经验/所需司令部等级/木材/石材/钢材（资源消耗不参与规划、不展示，仅保留源数据）。司令部第3列为所需玩家等级。
+// 建筑逐级数据：升级到该等级所需时间(分钟)/经验/所需司令部等级/木材/石材/钢材。资源仅作展示。司令部第3列为所需玩家等级。
 // 来源：海岛奇兵数据助手 bb.heiyu100.cn（与 Boom Beach Wiki 统计表一致），2026-12-30 抓取校验；游戏内不一致时可在界面里修正单项数值。
 export interface BuildingDef { key: string; name: string; cat: string; weight: number; avail: number[]; levels: [number, number, number, number, number, number][]; }
 export const BUILDINGS: BuildingDef[] = [
@@ -35,7 +35,7 @@ export const BUILDINGS: BuildingDef[] = [
 ];
 export const BUILDING_MAP = new Map(BUILDINGS.map((b) => [b.key, b]));
 
-// 研究所研究逐级数据：研究到该等级所需时间(分钟)/经验/所需研究所等级/金币（金币消耗不参与规划、不展示，仅保留源数据）。来源同上，2026-12-30 抓取校验。
+// 研究所研究逐级数据：研究到该等级所需时间(分钟)/经验/所需研究所等级/金币。资源仅作展示。来源同上，2026-12-30 抓取校验。
 // 研究与建筑升级并行进行（不占工人）；烟雾弹 6 级经验源站标注缺失，按相邻等级取 69，可在界面修正。
 export interface ResearchDef { key: string; name: string; cat: string; weight: number; levels: [number, number, number, number][]; }
 export const RESEARCH: ResearchDef[] = [

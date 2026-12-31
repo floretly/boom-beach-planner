@@ -10,6 +10,7 @@ import {QueueBudget,TicketAdvice} from './queueBoost'
 import {projectQueue,queueKey} from './queuePlan'
 import {emptyWallet} from './boostWallet'
 import {HOUR} from './boost'
+import {ResourceCost} from './ResourceCost'
 
 function ProfileHero({state,open,now,sim}:UI){
  const p=state.profile, pending=state.instances.some(i=>isDue(i,now))
@@ -50,6 +51,7 @@ function Running({s,ui}:{s:Step;ui:UI}){
   <span className="subject"><Art k={s.key} size={76}/><span className="subjectInfo"><b>{s.name}</b><Levels c={s}/></span><Xp xp={s.xp}/></span>
   <span className="timerline spread"><span className="count nums">{due?<WarningCircle size={20} weight="fill"/>:<ClockCountdown size={20} weight="bold"/>}{due?'待确认':unknown?'待校准':clock(remaining)}</span><span className="finishTime">{unknown?'按全程预估':(due?'原预计 ':s.estimated?'约 ':'预计 ')+when(inst.endsAt!,now)}</span></span>
   <span className="track"><span style={{width:(unknown?0:fraction)+'%'}}/></span>
+  <ResourceCost item={s}/>
   {!unknown&&s.readyAt>s.finishAt&&<span className="nightHint"><MoonStars weight="fill"/>{ui.queue?.jobs.get(queueKey(s))?.tickets?'不用券，':''}{when(s.readyAt,now)} 可接下一项</span>}
   </button>
   {s.kind==='building'&&!due&&<TicketAdvice ui={ui} s={s} trial={!state.wallet} card/>}
@@ -64,6 +66,7 @@ function FreeCard({next,lab,n,ui}:{next?:Step;lab:boolean;n:number;ui:UI}){
  return <button className={'activity vacant panel '+(lab?'lab':'')} onClick={()=>allowed?ui.open({type:'start',id:next!.id}):next?ui.open({type:'step',step:next}):ui.goto('roster')}>
   <span className="spread cap"><span className={'station '+(lab?'green':'')}>{lab?<Flask weight="fill"/>:<Hammer weight="fill"/>}{lab?'研究所':'建筑工人 '+n}</span><span className="available"><CheckCircle weight="fill"/>空闲</span></span>
   {next?<span className="subject"><Art k={next.key} size={76}/><span className="subjectInfo"><b>{next.name}</b><Levels c={next}/></span><Xp xp={next.xp}/></span>:<span className="freeText">暂时没有可升级的项目</span>}
+  {next&&<ResourceCost item={next}/>}
   <span className="vacantCta">{allowed?'开始'+(lab?'研究':'升级'):next?when(next.startAt,ui.now)+' 开始 · 查看详情':'查看等级管理'}<ArrowRight weight="bold"/></span>
  </button>
 }
@@ -199,6 +202,7 @@ function StepList({rows,ui,detail=false,trial=false}:{rows:Step[];ui:UI;detail?:
     <span className="reward">{smoke?'约 ':''}<Xp xp={s.xp}/></span>
     <span className="ratio nums">{detail?s.cumXp:<>{effectiveRate(s).toFixed(1)}<small> 经验/小时</small></>}</span>
     <span className="rowAction">{ready?<span className="actionText">开始</span>:<CaretRight size={17} weight="bold"/>}</span>
+     <ResourceCost item={s}/>
    </button>
    {detail&&<TicketAdvice s={s} ui={ui} trial={trial}/>}
    </Fragment>
