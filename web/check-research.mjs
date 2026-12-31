@@ -4,12 +4,12 @@ import {readFileSync} from 'node:fs'
 
 const images=JSON.parse(readFileSync(new URL('./research-images.json',import.meta.url),'utf8'))
 const labels={
- r_rifleman:'步枪兵',r_heavy:'重机枪兵',r_zooka:'祖卡',r_warrior:'野人',r_tank:'坦克',
- r_medic:'医师',r_grenadier:'掷弹兵',r_scorcher:'烧焦者',r_laserranger:'激光兵',
- r_cryoneer:'冷冻兵',r_bombardier:'炸弹兵',r_mech:'机甲兵',r_rocketchoppa:'火箭直升机',
- r_artillery:'炮弹',r_flare:'照明弹',r_medkit:'急救包',r_shockbomb:'震爆弹',
- r_barrage:'导弹齐射',r_smoke:'烟雾弹',r_critters:'小动物',
- r_mine:'地雷',r_boommine:'巨型地雷',r_shockmine:'震爆地雷'
+ r_rifleman:'步兵',r_heavy:'重机枪手',r_zooka:'火箭炮手',r_warrior:'土著勇士',r_tank:'坦克',
+ r_medic:'医师',r_grenadier:'投弹兵',r_scorcher:'烈焰战车',r_laserranger:'激光突击兵',
+ r_cryoneer:'极冻先锋',r_bombardier:'迫击炮手',r_mech:'机甲',r_rocketchoppa:'火箭直升机',
+ r_artillery:'火炮',r_flare:'引导弹',r_medkit:'医药包',r_shockbomb:'震爆弹',
+ r_barrage:'多管火箭炮',r_smoke:'烟雾弹',r_critters:'机器小怪',
+ r_mine:'地雷',r_boommine:'高爆地雷',r_shockmine:'震爆地雷'
 }
 assert.deepEqual(Object.keys(images).sort(),Object.keys(labels).sort())
 assert.equal(new Set(Object.values(images)).size,23)
@@ -72,6 +72,22 @@ try{
  assert.equal(await rows.count(),23)
  const rowFor=key=>rows.filter({has:p.getByText(labels[key],{exact:true})})
  for(const key of Object.keys(labels))await check(rowFor(key),key)
+ const search=p.getByRole('searchbox')
+ for(const [term,key] of Object.entries({
+   冰妹:'r_cryoneer',冷冻兵:'r_cryoneer',野人:'r_warrior',祖卡:'r_zooka',
+   烧焦者:'r_scorcher',激光兵:'r_laserranger',掷弹兵:'r_grenadier',炸弹兵:'r_bombardier',
+   医疗包:'r_medkit',巨型地雷:'r_boommine',导弹齐射:'r_barrage',小动物:'r_critters'
+ })){
+   await search.fill(term)
+   await check(rowFor(key),key)
+   assert.equal(await rows.count(),1)
+   assert.equal(await rows.locator('strong').innerText(),labels[key])
+ }
+ for(const term of ['战舰技能','战舰能力']){
+   await search.fill(term)
+   assert.equal(await rows.count(),7)
+ }
+ await search.clear()
  assert.equal(await rowFor('r_rocketchoppa').locator('.itemLevel').innerText(),'Lv.0')
  assert.equal(await rowFor('r_shockmine').locator('.itemLevel').innerText(),'—')
  // Decode the backgrounds actually used by the roster, including off-screen rows.

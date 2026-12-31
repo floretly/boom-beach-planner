@@ -245,14 +245,29 @@ export function Queue(ui:UI){
   <p className="note sectionNote">{target?'截止时间后的项目也会显示，顶部只统计截止前可确认的经验。':''}{p.mode==='sleep'?'休息期间完工的项目按起床时间估算经验。':'队列按工人和研究所空闲后立即开工预估。'}请先在游戏内操作，再到这里确认下一项。</p>
  </div>
 }
+// Legacy labels are searchable, but never used for display or stored in backups.
+const searchAliases:Record<string,string>={
+ r_rifleman:'步枪兵',r_heavy:'重机枪兵',r_zooka:'祖卡',r_warrior:'野人',
+ r_grenadier:'掷弹兵',r_scorcher:'烧焦者',r_laserranger:'激光兵',
+ r_cryoneer:'冷冻兵 冰妹',r_bombardier:'炸弹兵',r_mech:'机甲兵 战争机甲',
+ r_artillery:'炮弹',r_flare:'照明弹',r_medkit:'急救包 医疗包',
+ r_barrage:'导弹齐射',r_critters:'小动物',r_boommine:'巨型地雷'
+}
 export function Roster(ui:UI){
  const [tab,setTab]=useState(0),[filter,setFilter]=useState('全部状态'),[query,setQuery]=useState(''),[sort,setSort]=useState('默认顺序')
  const {sim,open,state}=ui
  const all=sim.candidates
  const count=all.filter(c=>c.from==null).length
+ const term=query.trim().toLowerCase()
+ function matches(key:string,label:string){
+   if(!term)return true
+   const cat=getDef(key)?.cat
+   return label.toLowerCase().includes(term)||cat?.includes(term)||
+     searchAliases[key]?.includes(term)||(cat==='战舰能力'&&'战舰技能 炮舰武器'.includes(term))
+ }
  const sorted=all.filter(c=>(tab===0||c.kind===(tab===1?'building':'research'))&&
     (filter==='全部状态'||(filter==='可升级'?c.eligible:filter==='进行中'?c.inProgress:filter==='未录入'?c.from===null:!c.eligible&&!c.inProgress&&c.from!=null))&&
-    (c.label+' '+getDef(c.key)?.cat+' '+(c.key==='r_cryoneer'?'冰妹':'')).toLowerCase().includes(query.trim().toLowerCase()))
+    matches(c.key,c.label))
  if(sort==='经验效率')sorted.sort((a,b)=>Number(b.eligible)-Number(a.eligible)||b.xph-a.xph)
  if(sort==='等级从低到高')sorted.sort((a,b)=>(a.from??-1)-(b.from??-1))
  return <div className="reveal subview">
