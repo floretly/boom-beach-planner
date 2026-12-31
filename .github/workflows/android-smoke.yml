@@ -1,0 +1,56 @@
+name: Verify signed Android release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        required: true
+        default: v1.0.0
+        type: string
+      digest:
+        description: Expected APK SHA-256
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify release download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          EXPECTED: ${{ inputs.digest }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$EXPECTED" =~ ^[a-fA-F0-9]{64}$ ]]
+          gh release download "$RELEASE_TAG" --pattern '*.apk' --output planner.apk
+          echo "$EXPECTED  planner.apk" | sha256sum -c -
+      - name: Enable hardware acceleration for this runner
+        run: |
+          sudo setfacl -m "u:$(whoami):rw" /dev/kvm || sudo chown "$(id -u)" /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: python3 android/smoke.py planner.apk
+      - name: Show diagnostics from smoke test
+        if: always()
+        run: |
+          if [ -f smoke.log ]; then tail -n 60 smoke.log; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: android-preview
+          path: smoke-*.png
+          if-no-files-found: ignore
+          retention-days: 3
+

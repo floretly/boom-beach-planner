@@ -1,0 +1,30 @@
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({channel:'chrome',headless:true})
+try{
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'zh-CN',timezoneId:'Asia/Shanghai',offline:true})
+ page.setDefaultTimeout(3000)
+ await page.clock.setFixedTime(new Date("2026-12-31T13:54:00+08:00"))
+ await page.goto(new URL('./dist/海岛升级助手.html',import.meta.url).href)
+ const by=t=>page.getByRole('button',{name:t,exact:true})
+ const dlg=t=>page.getByRole('dialog').getByRole('button',{name:t,exact:true})
+ const shot=async k=>{await page.waitForTimeout(280);await page.screenshot({path:'../undo-'+k+'.png'})}
+ await page.locator('.xpEdit').click()
+ await page.locator('[name=xp]').fill('250')
+ await dlg('保存').click()
+ await by('升级下一个').first().click();await dlg('完成并开始计时').click()
+ await page.reload()
+ await by('完成记录').click()
+ await shot('list')
+ await dlg('撤销').click()
+ await shot('confirm')
+ await dlg('返回记录').click()
+ await dlg('撤销').click()
+ await dlg('确认撤销').click()
+ await page.reload()
+ await page.locator('.needsCheck').waitFor()
+ assert.match(await page.locator('.xpEdit').innerText(),/250/)
+ await by('完成记录').click()
+ assert.equal(await page.locator('.logLine').count(),0)
+ console.log('Mobile undo, cancel and re-open with overdue task passed')
+}finally{await browser.close()}

@@ -1,0 +1,21 @@
+.boostRecord.form{gap:14px}
+.boostRecord .segmented button{flex:1;display:flex;justify-content:center;align-items:center;gap:6px}
+.boostRecord .segmented svg{font-size:17px}
+.boostRecord .taskSummary{padding:13px;gap:11px}
+.boostRecord .taskSummary strong{margin-left:auto;color:var(--blue)}
+.boostRecord .kv{gap:11px;font-size:14px}
+.boostRecord .kv>div,.boostRecord .boostBalance{gap:8px}
+.boostRecord .kv b{text-align:right}
+.boostRecord .boostBalance{font-size:14px;font-weight:550}
+.boostRecord .boostBalance .link{flex:none}
+.boostRecord .logLine .logInfo strong{overflow-wrap:anywhere}
+.boostRecord .note.warningText{color:#975c00}
+.boostRecord .note+.note{margin-top:-7px}
+@media(max-width:410px){
+ .boostRecord.form{gap:12px}
+ .boostRecord .taskSummary{padding:10px;gap:8px}
+ .boostRecord .taskSummary .subjectInfo>b{font-size:15px}
+ .boostRecord .taskSummary strong{font-size:13px}
+ .boostRecord .boostBalance,.boostRecord .boostBalance .link,.boostRecord .kv{font-size:13px}
+ .boostRecord .logLine small{line-height:1.5}
+}

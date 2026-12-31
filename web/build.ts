@@ -1,0 +1,21 @@
+import {existsSync} from 'node:fs'
+import {mkdir,readFile,writeFile} from 'node:fs/promises'
+const compiled=await Bun.build({entrypoints:['./main.tsx'],minify:true,format:'iife',target:'browser',define:{'process.env.NODE_ENV':'"production"'}})
+if(!compiled.success){console.error(compiled.logs);process.exit(1)}
+const js=(await compiled.outputs[0]!.text()).replace(/<\/script/gi,'<\\/script')
+let css=await readFile('./style.css','utf8')+await readFile('./layout.css','utf8')
+css+=await readFile('./boostRecord.css','utf8')+await readFile('./boost.css','utf8')
+css+=await readFile('./queueBoost.css','utf8')
+for(const art of ['island','sprites']){
+ const bytes=await readFile(art+'.webp')
+ css=css.replaceAll('__'+art+'__','data:image/webp;base64,'+bytes.toString('base64'))
+}
+const legal=await Promise.all(['react','react-dom','scheduler','@phosphor-icons/react'].map(async name=>name+'\n'+await readFile('node_modules/'+name+'/LICENSE','utf8')))
+const dir='dist'
+if(!existsSync(dir)) await mkdir(dir)
+const page='<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><title>海岛升级助手 · 海岛奇兵</title><style>'+css+'</style></head><body><div id="root"></div><noscript>请允许此网页运行 JavaScript，以使用本地升级规划。</noscript><script>'+js+'</script><!--\n'+legal.join('\n')+'\n--></body></html>'
+await writeFile(dir+'/海岛升级助手.html',page)
+console.log('Built',Math.round(Buffer.byteLength(page)/1024),'KB')
+
+
+

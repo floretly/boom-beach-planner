@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+def web = file('../../web')
+def generatedAssets = layout.buildDirectory.dir('generated/plannerAssets')
+def bundlePlanner = tasks.register('bundlePlanner', Exec) {
+    workingDir web
+    inputs.files(fileTree(web) {
+        include '*.ts', '*.tsx', '*.json', '*.css', '*.webp'
+        exclude '*.test.ts'
+    })
+    outputs.file(new File(web, 'dist/海岛升级助手.html'))
+    commandLine 'bun', 'run', 'build'
+}
+def plannerAssets = tasks.register('plannerAssets', Sync) {
+    dependsOn bundlePlanner
+    from(new File(web, 'dist/海岛升级助手.html')) { rename { 'index.html' } }
+    into generatedAssets
+}
+
+android {
+    namespace 'com.floretly.islandplanner'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+
+    defaultConfig {
+        applicationId 'com.floretly.islandplanner'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    sourceSets { main { assets.srcDir generatedAssets } }
+}
+tasks.named('preBuild').configure { dependsOn plannerAssets }
+
