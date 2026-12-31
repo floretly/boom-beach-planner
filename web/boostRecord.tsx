@@ -53,7 +53,7 @@ export function BoostRecord({ui,id,tickets,diamonds}:RecordProps){
    }catch(e){warn(errorText(e))}
   }}>
    <div className="taskSummary">
-    <Art k={c.key} size={48}/><span className="subjectInfo"><b>{c.label}</b><Levels c={c}/></span>
+    <Art k={c.key} level={c.to} size={48}/><span className="subjectInfo"><b>{c.label}</b><Levels c={c}/></span>
     <strong className="nums">{clock(remaining)}</strong>
    </div>
    {!lab?<div className="segmented" role="group" aria-label="加速方式">
@@ -110,7 +110,7 @@ export function BoostLog({ui}:{ui:UI}){
   const wallet=preview.wallet!
   return <Modal title="撤销这次加速？" onClose={close}>
    <div className="form boostRecord">
-    {c&&<div className="taskSummary"><Art k={c.key} size={48}/><span className="subjectInfo"><b>{c.label}</b><small>{when(selected.at,now,true)} · Lv.{selected.level} → {selected.level+1}</small></span></div>}
+    {c&&<div className="taskSummary"><Art k={c.key} level={selected.level+1} size={48}/><span className="subjectInfo"><b>{c.label}</b><small>{when(selected.at,now,true)} · Lv.{selected.level} → {selected.level+1}</small></span></div>}
     <div className="kv">
      <div><span>恢复原计时</span><b>{selected.before<=now?'原计时已到，待确认':when(selected.before,now)}</b></div>
      <div><span>返还至本机库存</span><b>{cost(selected)}</b></div>
@@ -128,7 +128,7 @@ export function BoostLog({ui}:{ui:UI}){
   {list.length?list.map((entry,i)=>{
    const c=item(entry)
    return <div key={i} className="logLine">
-    {c&&<Art k={c.key} size={40}/>}
+    {c&&<Art k={c.key} level={entry.level+1} size={40}/>}
     <span className="logInfo">
      <strong>{c?.label??'项目 #'+entry.id} · Lv.{entry.level+1}</strong>
      <span className="logLevel">{cost(entry)}</span>

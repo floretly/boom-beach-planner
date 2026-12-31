@@ -48,7 +48,7 @@ function Job({j,ui,canRecord}:{j:TimedJob;ui:UI;canRecord:boolean}){
  const blocked=availableAt(state.profile,j.before)-j.before
  const time=atOnce?'现在':when(j.start,now)
  return <div className="boostJob">
-   <Art k={s.key} size={40}/>
+   <Art k={s.key} level={s.to} size={40}/>
    <div className="boostWhat">
     <strong>{s.label} <small>Lv.{s.from} → {s.to}</small></strong>
     <span>{slot(s)} · {time}{s.inProgress?' 使用':' 开工后用'}</span>

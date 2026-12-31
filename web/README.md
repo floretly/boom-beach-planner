@@ -65,6 +65,10 @@ bun run build
 
 ## 配图
 
+建筑使用 [Beachapedia 图鉴中的游戏配图](buildings/README.md)。本工具为非官方玩家攻略，未获 Supercell 认可，游戏配图版权归 Supercell 所有。详见 [Supercell 玩家内容政策](https://supercell.com/en/fan-content-policy/)。
+
+`building-images.json` 按建筑和起始等级索引本地配图。工人卡与升级队列显示目标等级的外观，等级管理显示当前等级的外观。缺少某一等级的图片时沿用同类建筑配图。网页构建后执行 `node check-buildings.mjs` 可离线检验图片解码、队列、等级编辑和窄屏显示。
+
 以下两张项目配图由内置 imagegen 生成，已转为 WebP 并嵌入单文件网页。
 
 ### island.webp

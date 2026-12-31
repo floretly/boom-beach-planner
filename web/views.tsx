@@ -48,7 +48,7 @@ function Running({s,ui}:{s:Step;ui:UI}){
  return <article className={'activity panel running '+(s.kind==='research'?'lab ':'')+(due?'needsCheck':'')}>
   <button className="activityBody" onClick={()=>open({type:'timer',id:s.id})} aria-label={s.label+'，调整时间或完成'}>
   <span className="spread cap"><Station s={s}/><span className="subtleEdit"><PencilSimple size={15} weight="bold"/>{due?'还没好，改时间':'调整时间'}</span></span>
-  <span className="subject"><Art k={s.key} size={76}/><span className="subjectInfo"><b>{s.name}</b><Levels c={s}/></span><Xp xp={s.xp}/></span>
+  <span className="subject"><Art k={s.key} level={s.to} size={76}/><span className="subjectInfo"><b>{s.name}</b><Levels c={s}/></span><Xp xp={s.xp}/></span>
   <span className="timerline spread"><span className="count nums">{due?<WarningCircle size={20} weight="fill"/>:<ClockCountdown size={20} weight="bold"/>}{due?'待确认':unknown?'待校准':clock(remaining)}</span><span className="finishTime">{unknown?'按全程预估':(due?'原预计 ':s.estimated?'约 ':'预计 ')+when(inst.endsAt!,now)}</span></span>
   <span className="track"><span style={{width:(unknown?0:fraction)+'%'}}/></span>
   <ResourceCost item={s}/>
@@ -65,7 +65,7 @@ function FreeCard({next,lab,n,ui}:{next?:Step;lab:boolean;n:number;ui:UI}){
  const allowed=next&&next.startAt<=ui.now+100&&canStartStep(ui,next)
  return <button className={'activity vacant panel '+(lab?'lab':'')} onClick={()=>allowed?ui.open({type:'start',id:next!.id}):next?ui.open({type:'step',step:next}):ui.goto('roster')}>
   <span className="spread cap"><span className={'station '+(lab?'green':'')}>{lab?<Flask weight="fill"/>:<Hammer weight="fill"/>}{lab?'研究所':'建筑工人 '+n}</span><span className="available"><CheckCircle weight="fill"/>空闲</span></span>
-  {next?<span className="subject"><Art k={next.key} size={76}/><span className="subjectInfo"><b>{next.name}</b><Levels c={next}/></span><Xp xp={next.xp}/></span>:<span className="freeText">暂时没有可升级的项目</span>}
+  {next?<span className="subject"><Art k={next.key} level={next.to} size={76}/><span className="subjectInfo"><b>{next.name}</b><Levels c={next}/></span><Xp xp={next.xp}/></span>:<span className="freeText">暂时没有可升级的项目</span>}
   {next&&<ResourceCost item={next}/>}
   <span className="vacantCta">{allowed?'开始'+(lab?'研究':'升级'):next?when(next.startAt,ui.now)+' 开始 · 查看详情':'查看等级管理'}<ArrowRight weight="bold"/></span>
  </button>
@@ -93,7 +93,7 @@ export function History({state,sim,open,now,change}:UI){
    const timer=restored.endsAt==null?'待校准':isDue(restored,now)?'原计时已到，待确认':(restored.estimated?'约 ':'')+when(restored.endsAt,now)
    return <Modal title="撤销这次完成？" onClose={()=>open(null)}>
     <div className="form rollback">
-     <div className="taskSummary"><Art k={restored.buildingKey} size={54}/><span className="subjectInfo"><b>{label(selected.id)}</b><small>恢复至 Lv.{restored.level} · {lab?'研究所':'建筑工人 '+restored.worker}</small></span></div>
+     <div className="taskSummary"><Art k={restored.buildingKey} level={restored.level} size={54}/><span className="subjectInfo"><b>{label(selected.id)}</b><small>恢复至 Lv.{restored.level} · {lab?'研究所':'建筑工人 '+restored.worker}</small></span></div>
      <div className="kv">
       <div><span>恢复原计时</span><b>{timer}</b></div>
       {cancel&&<div><span>取消接续计时</span><b>{label(cancel.id)} · Lv.{cancel.level} → {(cancel.level??0)+1}</b></div>}
@@ -113,7 +113,7 @@ export function History({state,sim,open,now,change}:UI){
     const item=sim.candidates.find(c=>c.id===h.id)
     if(!item)return null
     return <div className="logLine" key={n}>
-     <Art k={item.key} size={42}/><span className="logInfo"><strong>{item.label}</strong><span className="logLevel">Lv.{h.level-1} → {h.level}<Xp xp={h.xp}/></span><small>{when(h.at,now,true)} 已确认</small></span>
+     <Art k={item.key} level={h.level} size={42}/><span className="logInfo"><strong>{item.label}</strong><span className="logLevel">Lv.{h.level-1} → {h.level}<Xp xp={h.xp}/></span><small>{when(h.at,now,true)} 已确认</small></span>
      <button type="button" className="undoAction" onClick={()=>select(n)}><ArrowCounterClockwise weight="bold"/>撤销</button>
     </div>
   }):<Empty text="还没有确认过完工。游戏里升级完成后，点卡片上的「标记完成」。"/>}
@@ -192,7 +192,7 @@ function StepList({rows,ui,detail=false,trial=false}:{rows:Step[];ui:UI;detail?:
    const approx=!due&&!waiting&&!ready&&segment.length>0&&(!s.inProgress||s.estimated)
    const advice=detail&&ui.queue?.jobs.get(queueKey(s))
    return <Fragment key={queueKey(s)}><button className={'listRow entry '+(s.levelUpHere?'milestone ':'')+(advice?'withBoost':'')} onClick={()=>s.inProgress?open({type:'timer',id:s.id}):open({type:'step',step:s,projected:!!ui.queue?.joint||detail&&!!ui.queue?.jobs.size,trial})}>
-     <span className="itemName"><Art k={s.key} size={46}/><span><strong>{s.label}</strong><Levels c={s}/>
+     <span className="itemName"><Art k={s.key} level={s.to} size={46}/><span><strong>{s.label}</strong><Levels c={s}/>
        {detail&&<small className="mobileSlot">{s.kind==='research'?'研究所':'工人 '+s.worker} · +{s.xp} 经验</small>}
      </span></span>
     <span className="where"><Station s={s}/></span>
@@ -265,7 +265,7 @@ export function Roster(ui:UI){
   </div>
   <div className="panel roster">
    {sorted.length?sorted.map(c=><button key={c.id} className="rosterItem" onClick={()=>open({type:c.inProgress?'timer':'edit',id:c.id})}>
-    <Art k={c.key} size={48}/><span className="rosterName"><strong>{c.label}</strong><small className={c.inProgress?'blueText':c.from==null?'warningText':''}>{c.reason||((approximation(state,c.key,c.to)?'约 ':'')+c.xph.toFixed(1)+' 经验/小时')}</small></span>
+    <Art k={c.key} level={c.from} size={48}/><span className="rosterName"><strong>{c.label}</strong><small className={c.inProgress?'blueText':c.from==null?'warningText':''}>{c.reason||((approximation(state,c.key,c.to)?'约 ':'')+c.xph.toFixed(1)+' 经验/小时')}</small></span>
     <span className="itemLevel nums">{c.from==null?'—':'Lv.'+c.from}</span><PencilSimple size={16}/>
    </button>):<Empty text="没有匹配的项目，试试其他关键词或筛选条件。"/>}
   </div><p className="note sectionNote">共 {sorted.length} 项 · 同类建筑按编号区分，点选可修正等级或升级数据。</p>

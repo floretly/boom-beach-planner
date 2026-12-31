@@ -1,0 +1,158 @@
+{
+  "headquarters": {
+    "17": "townhall_lvl17.png",
+    "21": "townhall_lvl21.png"
+  },
+  "residence": {
+    "1": "housing_lvl10.webp"
+  },
+  "sawmill": {
+    "1": "sawmill_lvl9.webp"
+  },
+  "quarry": {
+    "1": "stone_quarry_lvl5.webp"
+  },
+  "woodstorage": {
+    "1": "wood_storage_lvl10.webp"
+  },
+  "goldstorage": {
+    "1": "gold_storage_lvl10.webp"
+  },
+  "ironmine": {
+    "1": "metal_mine_lvl9.webp"
+  },
+  "stonestorage": {
+    "1": "stone_storage_lvl10.webp"
+  },
+  "ironstorage": {
+    "1": "metal_storage_lvl8.webp"
+  },
+  "vault": {
+    "1": "safe_lvl15.webp"
+  },
+  "sniper": {
+    "1": "tower_turret_lvl1.webp",
+    "2": "tower_turret_lvl2.webp",
+    "3": "tower_turret_lvl3.webp",
+    "4": "tower_turret_lvl4.webp",
+    "5": "tower_turret_lvl5.webp",
+    "6": "tower_turret_lvl6.webp",
+    "7": "tower_turret_lvl7.webp",
+    "9": "tower_turret_lvl8.webp",
+    "10": "tower_turret_lvl10.webp",
+    "11": "tower_turret_lvl11.webp",
+    "12": "tower_turret_lvl12.webp",
+    "13": "tower_turret_lvl13.webp",
+    "14": "tower_turret_lvl14.webp",
+    "15": "tower_turret_lvl15.webp",
+    "16": "tower_turret_lvl16.webp",
+    "17": "tower_turret_lvl17.webp",
+    "18": "tower_turret_lvl18.webp",
+    "19": "tower_turret_lvl19.webp",
+    "21": "tower_turret_lvl21.webp",
+    "22": "tower_turret_lvl22.webp"
+  },
+  "machinegun": {
+    "11": "machinegun_turret_lvl11.webp",
+    "15": "machinegun_turret_lvl12.webp"
+  },
+  "mortar": {
+    "9": "mortar_lvl9.webp",
+    "11": "mortar_lvl11.webp",
+    "12": "mortar_lvl12.webp",
+    "13": "mortar_lvl13.webp"
+  },
+  "cannon": {
+    "1": "basic_cannon_lvl1.webp",
+    "2": "basic_cannon_lvl2.webp",
+    "4": "basic_cannon_lvl4.webp",
+    "5": "basic_cannon_lvl5.webp",
+    "6": "basic_cannon_lvl6.webp",
+    "10": "basic_cannon_lvl10.webp",
+    "11": "basic_cannon_lvl11.webp",
+    "12": "basic_cannon_lvl12.webp",
+    "13": "basic_cannon_lvl13.webp",
+    "14": "basic_cannon_lvl14.webp",
+    "15": "basic_cannon_lvl15.webp",
+    "16": "basic_cannon_lvl16.webp",
+    "19": "basic_cannon_lvl19.webp",
+    "21": "basic_cannon_lvl21.webp",
+    "22": "basic_cannon_lvl22.webp"
+  },
+  "flamethrower": {
+    "12": "flame_thrower_lvl12.webp",
+    "14": "flame_thrower_lvl14.webp",
+    "15": "flame_thrower_lvl15.webp"
+  },
+  "boomcannon": {
+    "1": "boom_cannon_lvl1.webp",
+    "2": "boom_cannon_lvl2.webp",
+    "3": "boom_cannon_lvl3.webp",
+    "4": "boom_cannon_lvl4.webp",
+    "5": "boom_cannon_lvl5.webp",
+    "6": "boom_cannon_lvl6.webp",
+    "7": "boom_cannon_lvl7.webp",
+    "8": "boom_cannon_lvl8.webp",
+    "9": "boom_cannon_lvl9.webp",
+    "10": "boom_cannon_lvl10.webp",
+    "11": "boom_cannon_lvl11.webp",
+    "12": "boom_cannon_lvl12.webp",
+    "13": "boom_cannon_lvl13.webp",
+    "15": "boom_cannon_lvl15.webp",
+    "16": "boom_cannon_lvl16.webp"
+  },
+  "rocket": {
+    "13": "missile_launcher_lvl9.webp",
+    "14": "missile_launcher_lvl10.webp"
+  },
+  "critter": {
+    "4": "critterLauncher_lvl3.webp",
+    "6": "critterLauncher_lvl4.webp",
+    "8": "critterLauncher_lvl5.webp"
+  },
+  "shocklauncher": {
+    "1": "shock_launcher_lvl1.webp",
+    "2": "shock_launcher_lvl2.webp",
+    "6": "shock_launcher_lvl6.webp",
+    "7": "shock_launcher_lvl7.webp",
+    "8": "shock_launcher_lvl8.webp"
+  },
+  "bunker": {
+    "1": "bunker_lvl04.webp"
+  },
+  "gunboat": {
+    "18": "gunboat_lvl18.webp",
+    "21": "gunboat_lvl21.webp"
+  },
+  "landingcraft": {
+    "20": "boat_lvl20.webp",
+    "21": "boat_lvl21.webp"
+  },
+  "radar": {
+    "1": "map_room_lvl9.webp"
+  },
+  "armory": {
+    "14": "laboratory_lvl14.webp",
+    "21": "laboratory_lvl21.webp"
+  },
+  "sculptor": {
+    "1": "artifact_workshop_lvl5.webp"
+  },
+  "submarine": {
+    "1": "sub_shop.webp"
+  },
+  "prototroop": {
+    "1": "prototroop_building_lvl1.webp"
+  },
+  "statuestorage": {
+    "4": "artifact_storage_lvl4.webp",
+    "5": "artifact_storage_lvl5.webp"
+  },
+  "weaponlab": {
+    "3": "protoshop_lvl3.webp",
+    "4": "protoshop_lvl4.webp"
+  },
+  "engraver": {
+    "1": "engraver_lvl1.webp"
+  }
+}

@@ -1,7 +1,7 @@
 """Smoke-test a signed APK on a fresh, disposable Android emulator.
 
     python3 android/smoke.py path/to/app-release.apk
-    python3 android/smoke.py planner.apk --previous-apk previous.apk --expected-version 1.0.4
+    python3 android/smoke.py planner.apk --previous-apk previous.apk --expected-version 1.0.5
 
 The optional in-place upgrade only touches the older app installed by this run.
 Validate both APK digests before running. Never approve an in-app installation.
@@ -29,7 +29,7 @@ def adb(*args, timeout=30):
     return result.stdout.strip()
 
 
-def run(apk, previous_apk=None, previous_version="1.0.3", expected_version=None):
+def run(apk, previous_apk=None, previous_version="1.0.4", expected_version=None):
     devices = [row.split() for row in adb("devices").splitlines()[1:] if row.strip()]
     if len(devices) != 1 or len(devices[0]) < 2 or devices[0][1] != "device":
         raise RuntimeError("Connect exactly one clean emulator and no other devices.")
@@ -132,6 +132,8 @@ def run(apk, previous_apk=None, previous_version="1.0.3", expected_version=None)
         tap(nodes, "玩家档案")
         nodes = wait_for("Previous profile", lambda t: "编辑玩家档案" in t and "保存" in t)
         tap(nodes, "海岛指挥官")
+        # Let the emulator finish first-time keyboard initialization and resize.
+        time.sleep(2)
         shell("input", "keyevent", "KEYCODE_MOVE_END")
         shell("input", "text", "Test42")
         wait_for("Edited test profile", lambda t: "Test42" in t)
@@ -203,7 +205,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("apk", type=Path)
     parser.add_argument("--previous-apk", type=Path)
-    parser.add_argument("--previous-version", default="1.0.3")
+    parser.add_argument("--previous-version", default="1.0.4")
     parser.add_argument("--expected-version", help="Verify this installed version and check for updates.")
     args = parser.parse_args()
     for path in (args.apk, args.previous_apk):

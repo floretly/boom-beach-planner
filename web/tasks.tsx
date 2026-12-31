@@ -13,7 +13,7 @@ function patch(state:State,id:number,data:Partial<Inst>):State {
 }
 const stopData={inProgress:false,remainingMinutes:null,startedAt:null,endsAt:null,estimated:false,worker:null}
 function TaskSummary({c}:{c:Candidate}){
- return <div className="taskSummary costSummary"><Art k={c.key} size={64}/><span className="subjectInfo"><b>{c.label}</b><Levels c={c}/></span><Xp xp={c.xp}/>
+ return <div className="taskSummary costSummary"><Art k={c.key} level={c.to} size={64}/><span className="subjectInfo"><b>{c.label}</b><Levels c={c}/></span><Xp xp={c.xp}/>
   <ResourceCost item={c} full/>
  </div>
 }
@@ -191,7 +191,7 @@ export function Edit({ui,c}:{ui:UI;c:Candidate}){
  }
  return <Modal title="编辑等级" onClose={()=>open(null)}>
   <form className="form" onSubmit={save}>
-   <div className="taskSummary"><Art k={c.key} size={58}/><span className="subjectInfo"><b>{c.label}</b><small>{def.cat} · 最高 {def.levels.length} 级</small></span></div>
+   <div className="taskSummary"><Art k={c.key} level={level} size={58}/><span className="subjectInfo"><b>{c.label}</b><small>{def.cat} · 最高 {def.levels.length} 级</small></span></div>
    <label className="field">当前等级<input type="number" value={lvl} min={special?1:0} max={def.levels.length} required={special} onChange={e=>{L(e.target.value);C(false);R(false);M('');X('')}} placeholder="未录入"/></label>
    {!special&&<p className="note">留空表示未录入{c.kind==='research'?'，填 0 表示未解锁':''}。</p>}
    {valid&&data&&defRow&&<>

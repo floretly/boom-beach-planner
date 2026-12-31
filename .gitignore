@@ -20,6 +20,7 @@
 *.json.backup
 *.zip
 *.png
+!web/buildings/*.png
 *.pyc
 __pycache__/
 
