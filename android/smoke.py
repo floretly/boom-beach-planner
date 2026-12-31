@@ -1,7 +1,7 @@
 """Smoke-test a signed APK on a fresh, disposable Android emulator.
 
     python3 android/smoke.py path/to/app-release.apk
-    python3 android/smoke.py planner.apk --previous-apk previous.apk --expected-version 1.0.8
+    python3 android/smoke.py planner.apk --previous-apk previous.apk --expected-version 1.0.9
 
 The optional in-place upgrade only touches the older app installed by this run.
 Validate both APK digests before running. Never approve an in-app installation.
@@ -29,7 +29,25 @@ def adb(*args, timeout=30):
     return result.stdout.strip()
 
 
-def run(apk, previous_apk=None, previous_version="1.0.7", expected_version=None):
+def timer_alarm(dump):
+    # Android 15 lists active alarms before the background queue, history and stats.
+    sections = re.split("Pending user blocked background alarms:|Pending alarms per uid:|App Alarm history:",
+                        dump, maxsplit=1)
+    if len(sections) != 2:
+        raise RuntimeError("Unrecognized Android 15 AlarmManager dump")
+    tag = r"(?m)^\s*tag=\*w?alarm\*:" + re.escape(APP + ".TIMERS") + r"\s*\n([^\n]+)"
+    match = re.search(tag, sections[0])
+    return match.group(1).strip() if match else ""
+
+
+def active_notifications(dump):
+    # Exclude archived notifications, which can still contain the expected text.
+    active = dump.partition("\n  Notification List:")[2].partition("\n  mArchive=")[0]
+    return "\n".join(record for record in active.split("NotificationRecord(")
+                     if "pkg=" + APP + " " in record and "island_timers" in record)
+
+
+def run(apk, previous_apk=None, previous_version="1.0.8", expected_version=None):
     devices = [row.split() for row in adb("devices").splitlines()[1:] if row.strip()]
     if len(devices) != 1 or len(devices[0]) < 2 or devices[0][1] != "device":
         raise RuntimeError("Connect exactly one clean emulator and no other devices.")
@@ -48,6 +66,7 @@ def run(apk, previous_apk=None, previous_version="1.0.7", expected_version=None)
     packages = shell("pm", "list", "packages", "-u").splitlines()
     if not any(line.startswith("package:") for line in packages) or "package:" + APP in packages:
         raise RuntimeError("Use a fresh emulator without an existing installation or retained data.")
+    android_15 = shell("getprop", "ro.build.version.sdk") == "35"
 
     def install_and_launch(path, version, *, replace=False):
         action = "In-place upgrade" if replace else "Fresh install"
@@ -59,12 +78,15 @@ def run(apk, previous_apk=None, previous_version="1.0.7", expected_version=None)
             reported = re.search(r"(?m)^\s*versionName=(\S+)", details)
             if not reported or reported.group(1) != version:
                 raise RuntimeError(f"{action} did not install {APP} v{version}")
+        if android_15 and (replace or previous_apk is None):
+            # Pre-grant only on the disposable emulator, independently of its UI language.
+            shell("pm", "grant", APP, "android.permission.POST_NOTIFICATIONS")
         launch = shell("am", "start", "-W", "-n", APP + "/.MainActivity")
         if "Status: ok" not in launch:
             raise RuntimeError("Activity launch failed: " + launch[:300])
         print("PASS " + action + " and launch " + (version or ""), flush=True)
 
-    def snapshot():
+    def snapshot(package=APP):
         # A unique path prevents stale XML from passing after an unsuccessful dump.
         path = "/data/local/tmp/island-" + uuid.uuid4().hex + ".xml"
         try:
@@ -72,7 +94,7 @@ def run(apk, previous_apk=None, previous_version="1.0.7", expected_version=None)
             tree = ET.fromstring(device("exec-out", "cat", path))
         finally:
             shell("rm", "-f", path)
-        return [node for node in tree.iter("node") if node.get("package") == APP]
+        return [node for node in tree.iter("node") if package is None or node.get("package") == package]
 
     def label(node):
         return " ".join(node.get(field, "") for field in ("text", "content-desc")).strip()
@@ -81,12 +103,12 @@ def run(apk, previous_apk=None, previous_version="1.0.7", expected_version=None)
         image = subprocess.check_output(["adb", "-s", serial, "exec-out", "screencap", "-p"], timeout=15)
         Path("smoke-" + stage + ".png").write_bytes(image)
 
-    def wait_for(name, predicate):
+    def wait_for(name, predicate, package=APP):
         deadline = time.monotonic() + 60
         detail = "waiting for accessibility"
         while time.monotonic() < deadline:
             try:
-                nodes = snapshot()
+                nodes = snapshot(package)
                 text = " ".join(label(node) for node in nodes)
                 if predicate(text):
                     print("PASS " + name, flush=True)
@@ -115,6 +137,7 @@ def run(apk, previous_apk=None, previous_version="1.0.7", expected_version=None)
                 matches.append((name != label(node), node.get("clickable") != "true",
                                 (x2 - x1) * (y2 - y1), (x1 + x2) // 2, (y1 + y2) // 2))
         if not matches:
+            capture("failed")
             raise RuntimeError("No visible control for " + name)
         _, _, _, x, y = min(matches)
         shell("input", "tap", str(x), str(y))
@@ -122,6 +145,106 @@ def run(apk, previous_apk=None, previous_version="1.0.7", expected_version=None)
     def home(text):
         return all(s in text for s in ("海岛升级助手", "升级队列", "设置", "加速规划", "进行中")) \
             and "导入备份" not in text and "规划策略" not in text
+
+    def set_timer(nodes, minutes):
+        # The sample may be past its due date. Set a real duration through the UI.
+        tap(nodes, "加农炮 #4，调整时间或完成")
+        nodes = wait_for("Editable building timer", lambda t: "管理进度" in t and "保存时间" in t)
+        for index, (unit, value) in enumerate(zip(("天", "小时", "分钟"), ("0", "0", minutes))):
+            # Expired timers start at zero. The second edit shortens our 30-minute timer.
+            if index < 2 and (minutes == "1" or any("待确认" in label(n) for n in nodes)):
+                continue
+            inputs = [n for n in nodes if n.get("class") == "android.widget.EditText"]
+            if len(inputs) == 3:
+                if inputs[index].get("text") == value:
+                    continue
+                tap([inputs[index]], "")
+            else:
+                tap(nodes, unit)
+            time.sleep(0.6)
+            shell("input", "keyevent", "KEYCODE_MOVE_END", "KEYCODE_DEL", "KEYCODE_DEL",
+                  *("KEYCODE_" + digit for digit in value))
+            if "mInputShown=true" in shell("dumpsys", "input_method"):
+                shell("input", "keyevent", "KEYCODE_BACK")
+            nodes = wait_for("Edited " + unit, lambda t: "保存时间" in t)
+        tap(nodes, "保存时间")
+        return wait_for("Saved timer for " + minutes + " minutes",
+                        lambda t: home(t) and "管理进度" not in t and "加农炮 #4，调整时间或完成" in t)
+
+    def check_system(name, check, timeout=10):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            result = check()
+            if result:
+                print("PASS " + name, flush=True)
+                return result
+            time.sleep(1)
+        capture("failed")
+        info = [line.strip() for line in shell("dumpsys", "alarm").splitlines() if APP in line]
+        info += [line.strip() for line in notifications().splitlines() if "android." in line]
+        Path("smoke.log").write_text("\n".join(info)[:4000], encoding="utf-8")
+        raise RuntimeError("Timed out: " + name)
+
+    def notifications():
+        return active_notifications(shell("dumpsys", "notification", "--noredact", "--package", APP))
+
+    def open_reminders(nodes):
+        tap(nodes, "设置")
+        nodes = wait_for("Reminder entry in settings", lambda t: "规划策略" in t and "完工提醒" in t)
+        tap(nodes, "完工提醒")
+        return wait_for("Reminders off", lambda t: "完工提醒" in t and "开启提醒" in t)
+
+    def test_reminders(nodes):
+        nodes = open_reminders(set_timer(nodes, "30"))
+        tap(nodes, "开启提醒")
+        nodes = wait_for("Reminders enabled", lambda t: "关闭提醒" in t and "发送测试通知" in t)
+        capture("reminders")
+        check_system("Scheduled current timer", lambda: timer_alarm(shell("dumpsys", "alarm")))
+        tap(nodes, "发送测试通知")
+        check_system("Test notification posted", lambda: "完工提醒已开启" in notifications())
+        shell("cmd", "statusbar", "expand-notifications")
+        time.sleep(1)
+        capture("notification-test")
+        shell("cmd", "statusbar", "collapse")
+        nodes = wait_for("Reminder controls after test", lambda t: "关闭提醒" in t)
+        tap(nodes, "关闭提醒")
+        nodes = wait_for("Reminders disabled", lambda t: "开启提醒" in t and "关闭提醒" not in t)
+        check_system("Alarm and test notification cleared",
+                     lambda: not timer_alarm(shell("dumpsys", "alarm")) and not notifications())
+
+        # Test a real one-minute timer, with no reliance on the local sleep window.
+        shell("appops", "set", APP, "SCHEDULE_EXACT_ALARM", "allow")
+        tap(nodes, "开启提醒")
+        nodes = wait_for("Quiet hours control", lambda t: "关闭提醒" in t and "休息时段免打扰" in t)
+        tap(nodes, "休息时段免打扰")
+        nodes = wait_for("Quiet hours disabled", lambda t: "休息时段也会发送" in t)
+        tap(nodes, "关闭")
+        nodes = wait_for("Home after reminders", lambda t: home(t) and "关闭提醒" not in t)
+        nodes = set_timer(nodes, "1")
+        alarm = check_system("Rescheduled live timer", lambda: timer_alarm(shell("dumpsys", "alarm")))
+        print("Live timer: " + alarm, flush=True)
+        if "exactAllowReason=" not in alarm and "window=0" not in alarm:
+            print("::warning::Only inexact alarms on this emulator. Skipping timed delivery.", flush=True)
+            return nodes
+        shell("input", "keyevent", "KEYCODE_HOME")
+        time.sleep(55)
+        shell("input", "keyevent", "KEYCODE_WAKEUP")
+        shell("wm", "dismiss-keyguard")
+        check_system("Timer notification while app backgrounded",
+                     lambda: "加农炮 #4" in notifications(), timeout=35)
+        if "升级下一个" not in notifications():
+            raise RuntimeError("Missing upgrade handoff in the notification")
+        shell("cmd", "statusbar", "expand-notifications")
+        # Some emulator builds attribute notification RemoteViews to SystemUI,
+        # others to the issuing package. The planner itself remains backgrounded.
+        nodes = wait_for("Notification shade shows timer", lambda t: "加农炮 #4" in t, package=None)
+        capture("notification")
+        tap(nodes, "加农炮 #4")
+        nodes = wait_for("Notification opens matching upgrade without confirming", lambda t:
+                         all(part in t for part in ("确认升级进度", "加农炮 #4", "只确认完成")))
+        capture("handoff")
+        tap(nodes, "关闭")
+        return wait_for("Home after reminder handoff", lambda t: home(t) and "确认升级进度" not in t)
 
     if previous_apk is not None:
         install_and_launch(previous_apk, previous_version)
@@ -182,6 +305,8 @@ def run(apk, previous_apk=None, previous_version="1.0.7", expected_version=None)
     capture("queue")
     shell("input", "keyevent", "KEYCODE_BACK")
     nodes = wait_for("Back returns from queue to home", home)
+    if android_15:
+        nodes = test_reminders(nodes)
     if expected_version is None:
         return
 
@@ -222,7 +347,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("apk", type=Path)
     parser.add_argument("--previous-apk", type=Path)
-    parser.add_argument("--previous-version", default="1.0.7")
+    parser.add_argument("--previous-version", default="1.0.8")
     parser.add_argument("--expected-version", help="Verify this installed version and check for updates.")
     args = parser.parse_args()
     for path in (args.apk, args.previous_apk):

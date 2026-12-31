@@ -48,6 +48,7 @@ public final class MainActivity extends Activity {
     private static final int MAX_BACKUP = 1024 * 1024;
     private WebView web;
     private UpdateController updates;
+    private ReminderController reminders;
     private ValueCallback<Uri[]> pendingOpen;
     private byte[] pendingSave;
     private Runnable unregisterBack;
@@ -82,6 +83,13 @@ public final class MainActivity extends Activity {
             }
         });
         web.addJavascriptInterface(updates.bridge, "IslandUpdates");
+        reminders = new ReminderController(this, () -> {
+            if (isPlannerOpen()) {
+                web.evaluateJavascript("window.dispatchEvent(new Event('island-reminders'))", null);
+            }
+        });
+        web.addJavascriptInterface(reminders.bridge, "IslandReminders");
+        if (state == null) reminders.accept(getIntent());
         if (Build.VERSION.SDK_INT >= 33) {
             unregisterBack = BackGesture.register(this);
         }
@@ -300,6 +308,18 @@ public final class MainActivity extends Activity {
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        reminders.accept(intent);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(request, permissions, results);
+        if (request == ReminderController.REQUEST_NOTIFICATIONS) reminders.permissionResult();
+    }
+
+    @Override
     protected void onPause() {
         if (updates != null) updates.pause();
         if (web != null) web.onPause();
@@ -311,6 +331,7 @@ public final class MainActivity extends Activity {
         super.onResume();
         if (web != null) web.onResume();
         if (updates != null) updates.resume();
+        if (reminders != null) reminders.resume();
         if (isPlannerOpen()) web.evaluateJavascript("window.dispatchEvent(new Event('focus'))", null);
     }
 
@@ -324,6 +345,7 @@ public final class MainActivity extends Activity {
         if (web != null) {
             web.removeJavascriptInterface("IslandBackup");
             web.removeJavascriptInterface("IslandUpdates");
+            web.removeJavascriptInterface("IslandReminders");
             web.stopLoading();
             if (web.getParent() instanceof ViewGroup) ((ViewGroup) web.getParent()).removeView(web);
             web.destroy();

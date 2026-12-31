@@ -1,0 +1,24 @@
+.historyNav .reminderLink{min-height:34px;white-space:nowrap}
+.historyNav .reminderLink.enabled{color:var(--green)}
+.historyNav .reminderLink.caution{color:#ae6100}
+.reminderBody{gap:14px}
+.reminderStatus,.reminderOption b{display:flex;align-items:center}
+.reminderStatus{gap:12px;padding:14px;background:#edf5ff;border-radius:13px}
+.reminderStatus>svg{font-size:34px;color:var(--blue)}
+.reminderStatus b{font-size:16px}
+.reminderStatus small{display:block;color:#49637e;font-size:13px;margin-top:3px}
+.reminderStatus.active{background:#ebfaf7}
+.reminderStatus.active>svg,.reminderOption .spread>span{color:var(--green)}
+.reminderStatus.blocked{background:#fff6e7}
+.reminderStatus.blocked>svg{color:#b36c13}
+.reminderOption{border-top:1px solid var(--stroke);padding-top:12px}
+.reminderOption b{gap:7px;font-weight:600}
+.reminderOption b svg{font-size:19px;color:var(--blue)}
+.reminderOption .spread>span{font-size:13px;font-weight:600}
+.reminderOption p{margin:5px 0 0 26px}
+@media(max-width:389px){
+ .historyNav:has(.reminderLink){gap:8px}
+ .reminderStatus{gap:9px;padding:12px}
+ .reminderStatus b{font-size:15px}
+ .reminderStatus small{font-size:12px}
+}

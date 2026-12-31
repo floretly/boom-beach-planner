@@ -3,6 +3,7 @@ import { ArrowCounterClockwise, CaretRight, DownloadSimple, SlidersHorizontal, U
 import { getDef, Modal, modeCopy, modes, pad, research, type Sheet, type UI } from './shared'
 import { backupJSON, initial, parseBackup } from './storage'
 import { UpdateMenu } from './updates'
+import { ReminderLink } from './reminders'
 declare global {
   interface Window { IslandBackup?: { exportJson(name:string, json:string): void } }
 }
@@ -158,6 +159,7 @@ function Settings({ui}:{ui:UI}) {
         <SlidersHorizontal/><span>规划策略<small>{modes[p.mode]} · {p.mode==='sleep' ?
           hhmm(p.sleepTime??1380)+'–'+hhmm(p.wakeTime??540)+' 休息' : `每条队列 ${p.queueSteps} 项`}</small></span><CaretRight/>
       </button>
+      <ReminderLink ui={ui} menu/>
       {ui.updates&&<UpdateMenu ui={ui}/>}
       <button className="menuRow" type="button" onClick={exportFile}>
         <DownloadSimple/><span>导出备份<small>下载包含档案、等级与计时的 JSON 文件</small></span><CaretRight/>
@@ -170,7 +172,7 @@ function Settings({ui}:{ui:UI}) {
       <button className="menuRow danger" type="button" onClick={()=>ui.open({type:'restore',state:initial(),reset:true})}>
         <ArrowCounterClockwise/><span>重置预览<small>恢复 2026/12/31 的初始存档</small></span><CaretRight/>
       </button>
-      <div className="note">请在游戏里核对进度，再点「标记完成」。关闭后没有系统提醒，重开仍会保留待确认项目。{window.IslandBackup?'进度仅保存在本机应用内。可导入网页版的 JSON 备份，卸载或换机前请先导出备份。':'进度只保存在此浏览器，换设备前请先导出备份。'}</div>
+      <div className="note">请在游戏里核对进度，再点「标记完成」。{!ui.reminders&&'关闭后没有系统提醒，重开仍会保留待确认项目。'}{window.IslandBackup?'进度仅保存在本机应用内。可导入网页版的 JSON 备份，卸载或换机前请先导出备份。':'进度只保存在此浏览器，换设备前请先导出备份。'}</div>
     </form>
   </Modal>
 }

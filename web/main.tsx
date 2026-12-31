@@ -12,8 +12,10 @@ import {projectQueue} from './queuePlan'
 import {HOUR,type Quotes} from './boost'
 import {PlanInfo,Timing,Edit,Add} from './tasks'
 import {useUpdates,UpdateDialog,UpdateNotice} from './updates'
+import {useReminders,ReminderDialog} from './reminders'
 
 function Layer({ui,sheet}:{ui:UI;sheet:Sheet}){
+ if(sheet.type==='reminders')return <ReminderDialog ui={ui}/>
  if(sheet.type==='updates')return <UpdateDialog ui={ui}/>
  if(sheet.type==='boost')return <BoostPlanner ui={ui}/>
  if(sheet.type==='boostLog')return <BoostLog ui={ui}/>
@@ -56,6 +58,14 @@ function App(){
  const sim=useMemo(()=>queue?.joint?{...actual,levelUpAt:queue.levelUpAt,
    steps:queue.steps.map(s=>s.inProgress?actual.steps.find(x=>x.inProgress&&x.id===s.id)??s:s)}:actual,[queue,actual])
  function goto(v:View){setView(v);open(null);window.scrollTo({top:0})}
+ const reminders=useReminders(state,actual.candidates,!protect.current,id=>{
+   const current=sim.steps.find(s=>s.id===id&&s.inProgress)
+   if(!current)return
+   const next=sim.steps.some(s=>!s.inProgress&&s.kind===current.kind&&s.worker===current.worker)
+   setNow(Date.now())
+   goto('home')
+   open({type:next?'continue':'finish',id})
+ })
  function persist(s:State){
    if(protect.current)return
    report(saveState(s)?null:'进度暂时无法保存，关闭前请到设置中导出备份。')
@@ -85,7 +95,7 @@ function App(){
    return ()=>{clearInterval(t);document.removeEventListener('visibilitychange',tick);window.removeEventListener('focus',tick);window.removeEventListener('storage',refresh)}
  },[])
  useEffect(()=>{if(!msg)return;const t=setTimeout(()=>{notify('');remember(null)},7000);return ()=>clearTimeout(t)},[msg,undo])
- const ui:UI={state,now,sim,open,goto,notify,change:update,queue,quotes,updates}
+ const ui:UI={state,now,sim,open,goto,notify,change:update,queue,quotes,updates,reminders}
  return <>
   <header className="top"><div className="wrap topInner">
    <button className="brand" onClick={()=>goto('home')}><span className="brandIcon"><Anchor size={25} weight="bold"/></span>海岛升级助手</button>
@@ -101,7 +111,7 @@ function App(){
     <span className="fanNotice">本工具为非官方玩家攻略，未获 Supercell 认可。建筑及研究配图来自 Beachapedia，版权归 Supercell 所有。<br/>玩家内容政策见 supercell.com/en/fan-content-policy/</span>
    </footer>
   </main>
-  {sheet&&<Layer ui={ui} sheet={sheet} key={sheet.type}/>}
+  {sheet&&<Layer ui={ui} sheet={sheet} key={'id' in sheet?sheet.type+':'+sheet.id:sheet.type}/>}
   {msg&&!sheet&&<div className={'toast'+(view==='queue'?' queueToast':'')} role="status"><CheckCircle weight="fill"/><span>{msg}</span>{undo&&<button onClick={()=>{update(undo,'已撤销');remember(null)}}>撤销</button>}</div>}
  </>
 }

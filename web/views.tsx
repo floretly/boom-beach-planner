@@ -12,6 +12,7 @@ import {emptyWallet} from './boostWallet'
 import {HOUR} from './boost'
 import {ResourceCost} from './ResourceCost'
 import {BUILDINGS} from './catalog'
+import {ReminderLink} from './reminders'
 
 function ProfileHero({state,open,now,sim}:UI){
  const p=state.profile, pending=state.instances.some(i=>isDue(i,now))
@@ -157,7 +158,7 @@ export function Home(ui:UI){
  return <div className="reveal">
   <ProfileHero {...ui}/>
   <BoostBar ui={ui}/>
-  <div className="sectionTop"><div className="heading"><h2>进行中</h2><span className="counter nums">{active.length} / {count}</span></div><div className="historyNav"><div className="local"><Clock size={16}/>北京时间 <span className="nums">{hm(now)}:{String(new Date(now).getSeconds()).padStart(2,'0')}</span></div><button className="link" onClick={()=>open({type:'history'})}><ClockCounterClockwise weight="bold"/>完成记录</button></div></div>
+  <div className="sectionTop"><div className="heading"><h2>进行中</h2><span className="counter nums">{active.length} / {count}</span></div><div className="historyNav"><div className="local"><Clock size={16}/>北京时间 <span className="nums">{hm(now)}:{String(new Date(now).getSeconds()).padStart(2,'0')}</span></div><ReminderLink ui={ui}/><button className="link" onClick={()=>open({type:'history'})}><ClockCounterClockwise weight="bold"/>完成记录</button></div></div>
   <PendingNotice ui={ui}/>
   <section className={'slots count'+count} aria-label="升级与研究进度">
     {Array.from({length:count},(_,i)=>{

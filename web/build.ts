@@ -10,6 +10,7 @@ css+=await readFile('./boostRecord.css','utf8')+await readFile('./boost.css','ut
 css+=await readFile('./queueBoost.css','utf8')
 css+=await readFile('./resources.css','utf8')
 css+=await readFile('./updates.css','utf8')
+css+=await readFile('./reminders.css','utf8')
 css=css.replaceAll('__island__','data:image/webp;base64,'+(await readFile('island.webp')).toString('base64'))
 // One embedded copy per illustration for the browser and the offline WebView.
 async function embedImages(folder:string,selector:string,files:string[]){

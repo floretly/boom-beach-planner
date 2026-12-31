@@ -68,13 +68,14 @@ export function Modal({title,children,onClose,wide=false}:{title:string;children
 }
 export function Empty({text}:{text:string}){return <div className="empty"><TreePalm size={34} weight="duotone"/>{text}</div>}
 export type View='home'|'queue'|'roster'
-export type Sheet={type:'profile'|'settings'|'strategy'|'xp'|'add'|'history'|'boostLog'|'boost'|'updates'}|{type:'recordBoost';id:number;tickets?:number;diamonds?:number}|{type:'edit'|'timer'|'start'|'finish'|'continue',id:number}|{type:'step',step:Step,projected?:boolean,trial?:boolean}|{type:'restore',state:State,reset:boolean}
+export type Sheet={type:'profile'|'settings'|'strategy'|'xp'|'add'|'history'|'boostLog'|'boost'|'updates'|'reminders'}|{type:'recordBoost';id:number;tickets?:number;diamonds?:number}|{type:'edit'|'timer'|'start'|'finish'|'continue',id:number}|{type:'step',step:Step,projected?:boolean,trial?:boolean}|{type:'restore',state:State,reset:boolean}
 export function canStartStep(ui:UI,s:Step){
  const c=ui.sim.candidates.find(i=>i.id===s.id)
  return !!c&&c.eligible&&s.from===c.from&&isFree(ui.state,c)&&!ui.sim.steps.some(item=>item.inProgress&&item.kind===s.kind&&item.worker===s.worker)
 }
 export type UI={
  updates?:import('./updates').Updates
+ reminders?:import('./reminders').Reminders
  state:State;now:number;sim:ReturnType<typeof import('./engine').plan>
  queue?:import('./queuePlan').QueuePlan;quotes:import('./boost').Quotes
  open:(sheet:Sheet|null)=>void;notify:(text:string)=>void
