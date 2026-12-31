@@ -261,7 +261,7 @@ public final class MainActivity extends Activity {
             }, "island-backup").start();
         }
     }
-
+    @android.annotation.TargetApi(33) // Guarded by SDK_INT in onCreate.
     private static final class BackGesture {
         static Runnable register(MainActivity activity) {
             OnBackInvokedDispatcher dispatcher = activity.getOnBackInvokedDispatcher();
