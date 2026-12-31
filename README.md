@@ -1,6 +1,6 @@
 # 海岛升级助手
 
-个人使用的离线升级规划工具。支持浏览器和 Android，界面与计算逻辑在两端共用。应用不会连接游戏、读取游戏账户、自动消耗道具或代替玩家操作。请勿公开分发含个人存档的安装包。
+支持浏览器和 Android 的离线升级规划工具，两端共用界面与计算逻辑。应用不会连接游戏、读取游戏账户、自动消耗道具或代替玩家操作。个人存档请保留在本机。
 
 ## 安装和迁移
 
@@ -9,6 +9,14 @@
 3. 如果已有 App 进度，导入前先导出备份。浏览器和手机不会自动同步。卸载、清除数据或换设备前请导出备份。升级使用同一签名直接覆盖安装。
 
 在首页每张工人卡中查看本次是否用券和用量。先在游戏内使用，再在对应卡片确认。作息优先默认按北京时间 23:00 至次日 09:00 休息，48 小时比较不同升级安排的经验。研究所单独排队，省时券只给建筑。更多操作见 [网页版说明](web/README.md)。
+
+## 应用更新
+
+首次安装或从 1.0.2 及更早版本升级，请到 [GitHub 最新正式版](https://github.com/floretly/boom-beach-planner/releases/latest) 下载 APK，直接覆盖安装，保留原有进度。请勿先卸载。
+
+从 1.0.3 起，打开或返回应用时会检查是否已到检查时间。应用在前台时，默认每 6 小时检查一次，失败后 15 分钟可自动重试。发现新版时首页显示提醒，可稍后再看。随时可以在「设置 → 检查更新」中手动检查或关闭自动检查。网络不可用时仍可离线规划。
+
+点击「下载更新」后，应用会检查文件大小、SHA-256、包名、版本、系统兼容性和签名。按需在系统设置中允许此来源安装应用，返回后点「确认安装」，再按 Android 提示完成安装。也可从更新窗口打开 GitHub 下载。检查和下载只访问 GitHub，无需登录，不会上传游戏进度。
 
 ## 构建
 
@@ -26,9 +34,15 @@ cd ../android
 ./gradlew :app:assembleDebug
 ```
 
-Windows 使用 `gradlew.bat`。APK 位于 `android/app/build/outputs/apk/debug/`。网页输出为 `web/dist/海岛升级助手.html`。安卓构建时会自动重新打包网页并放入 APK，离线页面只使用本地资源。系统文件选择器处理备份，无网络权限和全盘存储权限。
+Windows 使用 `gradlew.bat`。APK 位于 `android/app/build/outputs/apk/debug/`。网页输出为 `web/dist/海岛升级助手.html`。安卓构建时会自动重新打包网页并放入 APK，离线页面只使用本地资源。系统文件选择器处理备份，无需全盘存储权限。网络及请求安装权限用于安卓原生更新功能。
 
-正式构建使用 `:app:assembleRelease` 生成未签名 APK，再用 Android SDK 的 zipalign 和 apksigner 校验、签名。签名材料保留在本机，未写入仓库或工作流。发布新版本时递增 versionCode，并使用原签名。工作流 Verify signed Android release 只下载指定版本，按输入的 SHA-256 校验后在一次性模拟器中测试，不连接个人设备。
+## 发布新版
+
+1. 递增 `android/app/build.gradle` 的 versionCode 和 versionName。例如从 1.0.3 升到 1.0.4 时，使用 5 和 1.0.4。正式构建使用 `:app:assembleRelease` 生成未签名 APK，再用 Android SDK 的 zipalign 和 apksigner 校验、用原密钥签名。签名材料保留在本机，不写入仓库或工作流。
+2. 创建标签为 `v1.0.4` 的 GitHub Release，填写更新说明，上传 `IslandPlanner-1.0.4.apk`。先设为预发布，等待 GitHub 生成文件 SHA-256。通过工作流 Verify signed Android release 输入标签和 APK 的 SHA-256，即可在一次性模拟器中验证覆盖安装、档案保留及更新界面。
+3. 验证后转为正式版并设为 Latest。只推送代码、创建标签或预发布不会触发更新提示。客户端只读取本仓库的最新正式版。
+
+网页构建后在 web 目录运行 `node check-update.mjs` 可模拟检查、提示、下载和安装确认。原生版本比较及响应解析测试位于 `android/tests`，使用 JDK 和 org.json 运行。
 
 ## 实现
 

@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react'
 import { ArrowCounterClockwise, CaretRight, DownloadSimple, SlidersHorizontal, UploadSimple, UserCircle } from '@phosphor-icons/react'
 import { getDef, Modal, modeCopy, modes, pad, research, type Sheet, type UI } from './shared'
 import { backupJSON, initial, parseBackup } from './storage'
+import { UpdateMenu } from './updates'
 declare global {
   interface Window { IslandBackup?: { exportJson(name:string, json:string): void } }
 }
@@ -157,6 +158,7 @@ function Settings({ui}:{ui:UI}) {
         <SlidersHorizontal/><span>规划策略<small>{modes[p.mode]} · {p.mode==='sleep' ?
           hhmm(p.sleepTime??1380)+'–'+hhmm(p.wakeTime??540)+' 休息' : `每条队列 ${p.queueSteps} 项`}</small></span><CaretRight/>
       </button>
+      {ui.updates&&<UpdateMenu ui={ui}/>}
       <button className="menuRow" type="button" onClick={exportFile}>
         <DownloadSimple/><span>导出备份<small>下载包含档案、等级与计时的 JSON 文件</small></span><CaretRight/>
       </button>

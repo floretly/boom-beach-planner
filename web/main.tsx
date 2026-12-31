@@ -11,8 +11,10 @@ import {BoostPlanner} from './boostPlanner'
 import {projectQueue} from './queuePlan'
 import {HOUR,type Quotes} from './boost'
 import {PlanInfo,Timing,Edit,Add} from './tasks'
+import {useUpdates,UpdateDialog,UpdateNotice} from './updates'
 
 function Layer({ui,sheet}:{ui:UI;sheet:Sheet}){
+ if(sheet.type==='updates')return <UpdateDialog ui={ui}/>
  if(sheet.type==='boost')return <BoostPlanner ui={ui}/>
  if(sheet.type==='boostLog')return <BoostLog ui={ui}/>
  if(sheet.type==='recordBoost')return <BoostRecord ui={ui} id={sheet.id} tickets={sheet.tickets} diamonds={sheet.diamonds}/>
@@ -31,6 +33,7 @@ const tabs=[['home','升级概览',House],['queue','升级队列',Rows],['roster
 const boot=readSave()
 const initial=boot.state
 function App(){
+ const updates=useUpdates()
  const [state,setState]=useState(initial)
  const [now,setNow]=useState(()=>Date.now())
  const [view,setView]=useState<View>('home')
@@ -82,7 +85,7 @@ function App(){
    return ()=>{clearInterval(t);document.removeEventListener('visibilitychange',tick);window.removeEventListener('focus',tick);window.removeEventListener('storage',refresh)}
  },[])
  useEffect(()=>{if(!msg)return;const t=setTimeout(()=>{notify('');remember(null)},7000);return ()=>clearTimeout(t)},[msg,undo])
- const ui:UI={state,now,sim,open,goto,notify,change:update,queue,quotes}
+ const ui:UI={state,now,sim,open,goto,notify,change:update,queue,quotes,updates}
  return <>
   <header className="top"><div className="wrap topInner">
    <button className="brand" onClick={()=>goto('home')}><span className="brandIcon"><Anchor size={25} weight="bold"/></span>海岛升级助手</button>
@@ -92,6 +95,7 @@ function App(){
   </div></header>
   <main className="wrap">
    {problem&&<button className="notice" onClick={()=>open({type:'settings'})}>{problem}</button>}
+   {view==='home'&&updates&&<UpdateNotice ui={ui}/>}
    {view==='home'?<Home {...ui}/>:view==='queue'?<Queue {...ui}/>:<Roster {...ui}/>}
    <footer>海岛奇兵 · 升级规划 <i/> {window.IslandBackup?'进度仅保存在本机':'进度仅保存在此浏览器'} <button onClick={()=>open({type:'settings'})}>备份与恢复</button></footer>
   </main>

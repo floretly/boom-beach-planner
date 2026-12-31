@@ -1,8 +1,10 @@
-"""Smoke-test one signed APK on a fresh, disposable Android emulator.
+"""Smoke-test a signed APK on a fresh, disposable Android emulator.
 
     python3 android/smoke.py path/to/app-release.apk
+    python3 android/smoke.py planner.apk --previous-apk previous.apk --expected-version 1.0.3
 
-No third-party modules, app-data resets, upgrades, or uninstall operations.
+The optional in-place upgrade only touches the older app installed by this run.
+Validate both APK digests before running. Never approve an in-app installation.
 """
 import argparse
 from pathlib import Path
@@ -27,7 +29,7 @@ def adb(*args, timeout=30):
     return result.stdout.strip()
 
 
-def run(apk):
+def run(apk, previous_apk=None, previous_version="1.0.2", expected_version=None):
     devices = [row.split() for row in adb("devices").splitlines()[1:] if row.strip()]
     if len(devices) != 1 or len(devices[0]) < 2 or devices[0][1] != "device":
         raise RuntimeError("Connect exactly one clean emulator and no other devices.")
@@ -47,13 +49,20 @@ def run(apk):
     if not any(line.startswith("package:") for line in packages) or "package:" + APP in packages:
         raise RuntimeError("Use a fresh emulator without an existing installation or retained data.")
 
-    install = device("install", "-R", str(apk), timeout=120)
-    if "Success" not in install:
-        raise RuntimeError("Fresh install failed: " + install[:300])
-    launch = shell("am", "start", "-W", "-n", APP + "/.MainActivity")
-    if "Status: ok" not in launch:
-        raise RuntimeError("Activity launch failed: " + launch[:300])
-    print("PASS Fresh emulator install and launch", flush=True)
+    def install_and_launch(path, version, *, replace=False):
+        action = "In-place upgrade" if replace else "Fresh install"
+        result = device("install", "-r" if replace else "-R", str(path), timeout=120)
+        if "Success" not in result:
+            raise RuntimeError(action + " failed: " + result[:300])
+        if version:
+            details = shell("dumpsys", "package", APP)
+            reported = re.search(r"(?m)^\s*versionName=(\S+)", details)
+            if not reported or reported.group(1) != version:
+                raise RuntimeError(f"{action} did not install {APP} v{version}")
+        launch = shell("am", "start", "-W", "-n", APP + "/.MainActivity")
+        if "Status: ok" not in launch:
+            raise RuntimeError("Activity launch failed: " + launch[:300])
+        print("PASS " + action + " and launch " + (version or ""), flush=True)
 
     def snapshot():
         # A unique path prevents stale XML from passing after an unsuccessful dump.
@@ -114,7 +123,28 @@ def run(apk):
         return all(s in text for s in ("海岛升级助手", "升级队列", "设置", "加速规划", "进行中")) \
             and "导入备份" not in text and "规划策略" not in text
 
+    if previous_apk is not None:
+        install_and_launch(previous_apk, previous_version)
+        nodes = wait_for("Previous version rendered before upgrade", home)
+        # Give this clean emulator a profile distinct from the bundled sample.
+        tap(nodes, "设置")
+        nodes = wait_for("Previous settings", lambda t: "规划策略" in t and "玩家档案" in t)
+        tap(nodes, "玩家档案")
+        nodes = wait_for("Previous profile", lambda t: "编辑玩家档案" in t and "保存" in t)
+        tap(nodes, "海岛指挥官")
+        shell("input", "keyevent", "KEYCODE_MOVE_END")
+        shell("input", "text", "Test42")
+        wait_for("Edited test profile", lambda t: "Test42" in t)
+        if "mInputShown=true" in shell("dumpsys", "input_method"):
+            shell("input", "keyevent", "KEYCODE_BACK")
+        nodes = wait_for("Profile form", lambda t: "编辑玩家档案" in t and "保存" in t)
+        tap(nodes, "保存")
+        wait_for("Saved profile in previous version", lambda t: home(t) and "Test42" in t)
+        shell("am", "force-stop", APP)
+    install_and_launch(apk, expected_version, replace=previous_apk is not None)
     nodes = wait_for("Home and planner controls", home)
+    if previous_apk is not None:
+        nodes = wait_for("Saved profile retained after upgrade", lambda t: home(t) and "Test42" in t)
     capture("home")
     tap(nodes, "小加农炮")
     wait_for("Building upgrade cost in the timer dialog", lambda t:
@@ -132,16 +162,62 @@ def run(apk):
              and "研究所" in t and ("预览 100 张" in t or "填写库存" in t or "队列项目" in t))
     capture("queue")
     shell("input", "keyevent", "KEYCODE_BACK")
-    wait_for("Back returns from queue to home", home)
+    nodes = wait_for("Back returns from queue to home", home)
+    if expected_version is None:
+        return
+
+    # Keep the original offline UI smoke tests independent of GitHub availability.
+    tap(nodes, "设置")
+    nodes = wait_for("Manual update entry in settings", lambda text:
+                     "规划策略" in text and "检查更新" in text)
+    tap(nodes, "检查更新")
+    version = re.compile(r"当前版本\s*v?" + re.escape(expected_version) + r"(?![\d.])")
+
+    def update_dialog(text):
+        return "应用更新" in text and version.search(text)
+
+    wait_for("Application update dialog with installed version " + expected_version, update_dialog)
+    outcomes = ("已是最新版本", "发现新版本", "检查更新失败")
+    nodes = wait_for("Manual version check completed", lambda text:
+                     update_dialog(text) and any(status in text for status in outcomes))
+    capture("update")
+    text = " ".join(label(node) for node in nodes)
+    if "检查更新失败" in text:
+        if any(word in text for word in ("频繁", "限流", "限制了请求", "限频", "额度", "请求过多", "429", "403")):
+            reason = "GitHub request limit on the runner"
+        elif any(word in text for word in ("网络", "连接", "超时", "离线", "无法访问")):
+            reason = "Network unavailable or timed out"
+        elif any(word in text for word in ("GitHub 暂时不可用", "暂时没有可查看的公开正式版本")):
+            reason = "GitHub is temporarily unavailable or no public release is available"
+        else:
+            raise RuntimeError("Unexpected release metadata or client error. Check smoke-update.png.")
+        print("::warning::" + reason + ". Check smoke-update.png for details.", flush=True)
+    else:
+        print("PASS Version check returned " + next(s for s in outcomes if s in text), flush=True)
+    # Only dismiss the dialog. Never interact with a download or install prompt.
+    shell("input", "keyevent", "KEYCODE_BACK")
+    wait_for("Back dismisses update dialog", lambda text: home(text) and "应用更新" not in text)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("apk", type=Path)
+    parser.add_argument("--previous-apk", type=Path)
+    parser.add_argument("--previous-version", default="1.0.2")
+    parser.add_argument("--expected-version", help="Verify this installed version and check for updates.")
     args = parser.parse_args()
-    if not args.apk.is_file() or args.apk.suffix.lower() != ".apk":
-        parser.error("Specify the signed release APK file.")
+    for path in (args.apk, args.previous_apk):
+        if path is not None and (not path.is_file() or path.suffix.lower() != ".apk"):
+            parser.error("Specify a signed APK file.")
+    for version in (args.expected_version, args.previous_version):
+        if version is not None and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+            parser.error("Versions must use a numeric MAJOR.MINOR.PATCH format.")
+    if args.previous_apk is not None:
+        if not args.expected_version or tuple(map(int, args.previous_version.split("."))) >= tuple(
+                map(int, args.expected_version.split("."))):
+            parser.error("The new APK must have a higher --expected-version than the previous APK.")
     try:
-        run(args.apk.resolve())
+        run(args.apk.resolve(), args.previous_apk.resolve() if args.previous_apk else None,
+            args.previous_version, args.expected_version)
     except (RuntimeError, OSError, subprocess.TimeoutExpired) as error:
         sys.exit("Smoke test failed: " + str(error))

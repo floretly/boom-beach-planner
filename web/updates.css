@@ -1,0 +1,29 @@
+.updateNotice,.updateNotice button,.updateNotice span,.updateStatus,.updateProgress,.updateBottom{display:flex;align-items:center}
+.updateNotice{border:1px solid #cddffd;background:#edf5ff;color:#125bc7;border-radius:14px;margin-bottom:var(--unit);overflow:hidden}
+.updateNotice button{gap:9px;min-height:46px;padding:8px 13px}
+.updateNotice button:hover{background:#e1efff}
+.updateNotice button:first-child{flex:1;min-width:0;padding-right:4px}
+.updateNotice button:first-child>svg{font-size:22px}
+.updateNotice b{overflow-wrap:anywhere;text-align:left}
+.updateNotice span{margin-left:auto;font-size:13px;gap:3px;flex-shrink:0}
+.updateNotice button:last-child{color:var(--dim);font-size:16px}
+.updateStatus{gap:12px;background:var(--light);padding:14px;border-radius:13px}
+.updateStatus>svg{color:var(--blue);font-size:34px}
+.updateStatus.phase-current>svg,.updateStatus.phase-ready>svg{color:var(--green)}
+.updateStatus.phase-error>svg{color:#c83b3f}
+.updateStatus b{font-size:16px}
+.updateStatus small{display:block;color:var(--dim);margin-top:2px;font-size:13px}
+.updateProgress{gap:12px;color:var(--blue);font-variant-numeric:tabular-nums}
+.updateProgress progress{flex:1;min-width:0;accent-color:var(--blue)}
+.updateBody{overflow-wrap:anywhere;gap:14px}
+.releaseNotes p{white-space:pre-wrap;max-height:150px;overflow:auto;margin-top:6px;color:#465b78;font-size:13px;line-height:1.65}
+.updatePrefs{border-top:1px solid var(--stroke);padding-top:13px}
+.updatePrefs .note{margin-top:6px}
+.updateBottom{flex-wrap:wrap;gap:4px;color:var(--dim);font-size:12px}
+.updateBottom button{margin-left:auto;font-size:13px}
+@media(max-width:400px){
+ .updateNotice button{gap:6px;padding:8px 10px;font-size:13px}
+ .updateStatus{gap:9px;padding:11px}
+ .updateStatus b{font-size:15px}
+ .updateStatus small{font-size:12px}
+}

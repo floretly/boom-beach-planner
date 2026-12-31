@@ -28,8 +28,8 @@ android {
         applicationId 'com.floretly.islandplanner'
         minSdk 26
         targetSdk 35
-        versionCode 3
-        versionName '1.0.2'
+        versionCode 4
+        versionName '1.0.3'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -41,4 +41,8 @@ android {
     sourceSets { main { assets.srcDir generatedAssets } }
 }
 tasks.named('preBuild').configure { dependsOn plannerAssets }
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+}
 

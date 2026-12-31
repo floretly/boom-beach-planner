@@ -5,7 +5,7 @@ on:
       tag:
         description: Release tag
         required: true
-        default: v1.0.2
+        default: v1.0.3
         type: string
       digest:
         description: Expected APK SHA-256
@@ -21,16 +21,28 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Verify release download
+      - name: Verify previous and candidate APKs
         env:
-          GH_TOKEN: ${{ github.token }}
+          PREVIOUS_TAG: v1.0.2
+          PREVIOUS_SHA256: cb2598f9832121a52cf0cf0d40bddfa1e12ab75bd4baeccb7d786a6061d4c6bf
           RELEASE_TAG: ${{ inputs.tag }}
           EXPECTED: ${{ inputs.digest }}
         run: |
+          set -euo pipefail
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ "$EXPECTED" =~ ^[a-fA-F0-9]{64}$ ]]
-          gh release download "$RELEASE_TAG" --pattern '*.apk' --output planner.apk
-          echo "$EXPECTED  planner.apk" | sha256sum -c -
+          download_apk() {
+            local tag="$1" digest="$2" file="$3"
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+              --retry 3 --retry-delay 3 --max-time 90 \
+              "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/IslandPlanner-${tag#v}.apk" \
+              --output "$file"
+            printf '%s  %s\n' "$digest" "$file" | sha256sum --check --strict -
+          }
+          download_apk "$PREVIOUS_TAG" "$PREVIOUS_SHA256" previous.apk
+          download_apk "$RELEASE_TAG" "$EXPECTED" planner.apk
+          echo "PREVIOUS_VERSION=${PREVIOUS_TAG#v}" >> "$GITHUB_ENV"
+          echo "EXPECTED_VERSION=${RELEASE_TAG#v}" >> "$GITHUB_ENV"
       - name: Enable hardware acceleration for this runner
         run: |
           sudo setfacl -m "u:$(whoami):rw" /dev/kvm || sudo chown "$(id -u)" /dev/kvm
@@ -41,7 +53,9 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: python3 android/smoke.py planner.apk
+          script: >-
+            python3 android/smoke.py planner.apk --previous-apk previous.apk
+            --previous-version "$PREVIOUS_VERSION" --expected-version "$EXPECTED_VERSION"
       - name: Show diagnostics from smoke test
         if: always()
         run: |

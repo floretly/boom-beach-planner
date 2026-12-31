@@ -47,6 +47,7 @@ public final class MainActivity extends Activity {
     private static final int SAVE_BACKUP = 102;
     private static final int MAX_BACKUP = 1024 * 1024;
     private WebView web;
+    private UpdateController updates;
     private ValueCallback<Uri[]> pendingOpen;
     private byte[] pendingSave;
     private Runnable unregisterBack;
@@ -75,6 +76,12 @@ public final class MainActivity extends Activity {
         web.setWebViewClient(new OfflineClient(getAssets()));
         web.setWebChromeClient(new FilePicker());
         web.addJavascriptInterface(new BackupExport(), "IslandBackup");
+        updates = new UpdateController(this, () -> {
+            if (isPlannerOpen()) {
+                web.evaluateJavascript("window.dispatchEvent(new Event('island-update'))", null);
+            }
+        });
+        web.addJavascriptInterface(updates.bridge, "IslandUpdates");
         if (Build.VERSION.SDK_INT >= 33) {
             unregisterBack = BackGesture.register(this);
         }
@@ -180,7 +187,7 @@ public final class MainActivity extends Activity {
         }
     }
 
-    /** This is the only callable native method. The user chooses the destination in DocumentsUI. */
+    /** The user chooses the backup destination in DocumentsUI. */
     private final class BackupExport {
         @JavascriptInterface
         public void exportJson(String suggestedName, String json) {
@@ -294,6 +301,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        if (updates != null) updates.pause();
         if (web != null) web.onPause();
         super.onPause();
     }
@@ -302,17 +310,20 @@ public final class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
+        if (updates != null) updates.resume();
         if (isPlannerOpen()) web.evaluateJavascript("window.dispatchEvent(new Event('focus'))", null);
     }
 
     @Override
     protected void onDestroy() {
+        if (updates != null) updates.close();
         if (unregisterBack != null) unregisterBack.run();
         if (pendingOpen != null) pendingOpen.onReceiveValue(null);
         pendingOpen = null;
         pendingSave = null;
         if (web != null) {
             web.removeJavascriptInterface("IslandBackup");
+            web.removeJavascriptInterface("IslandUpdates");
             web.stopLoading();
             if (web.getParent() instanceof ViewGroup) ((ViewGroup) web.getParent()).removeView(web);
             web.destroy();
