@@ -158,7 +158,11 @@ def run(apk, previous_apk=None, previous_version="1.0.5", expected_version=None)
     width, height = map(int, re.findall(r"(\d+)x(\d+)", shell("wm", "size"))[-1])
     x = str(width // 2)
     shell("input", "swipe", x, str(height*3//4), x, str(height//3), "650")
-    nodes = wait_for("Research card visible", lambda t: "冷冻兵" in t and "760万" in t)
+    # The card is one accessibility button. Its cost has a separate node
+    # in the dialog, where we check the exact amount below.
+    nodes = wait_for("Research card visible", lambda t:
+                     "冷冻兵，调整时间或完成" in t and "研究下一项" in t)
+    capture("research-card")
     tap(nodes, "冷冻兵")
     wait_for("Research timer and cost", lambda t:
              all(s in t for s in ("管理进度", "冷冻兵", "金币", "760万")))
