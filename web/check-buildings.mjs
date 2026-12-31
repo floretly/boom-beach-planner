@@ -15,7 +15,8 @@ try {
  await p.goto(new URL('./dist/海岛升级助手.html',import.meta.url).href)
  const click=name=>p.getByRole('button',{name,exact:true}).click()
  const art=(loc,file)=>loc.locator('.buildingArt[data-image="'+file+'"]').first().waitFor()
- const worker=p.locator('.running').filter({hasText:'小加农炮'}).first()
+ const worker=p.locator('.running').filter({has:p.getByRole('button',{name:'加农炮 #4，调整时间或完成',exact:true})})
+ assert.equal(await worker.locator('.subjectInfo > b').innerText(),'加农炮')
  await art(worker,'basic_cannon_lvl16.webp')
  await art(p.locator('.running').filter({hasText:'巨型加农炮'}).first(),'boom_cannon_lvl13.webp')
  assert.equal(await p.locator('.running.lab .buildingArt').count(),0)
@@ -47,6 +48,26 @@ try {
  await art(dialog,'boom_cannon_lvl8.webp')
  await dialog.locator('.modalTop button').click()
  await click('等级管理')
+ const search=p.getByRole('searchbox')
+ const results=p.locator('.rosterItem .rosterName strong')
+ const cannons=Array.from({length:6},(_,i)=>'加农炮 #'+(i+1))
+ const large=Array.from({length:4},(_,i)=>'巨型加农炮 #'+(i+1))
+ for(const [q,want] of [
+   ['加农炮',cannons],['小加农炮',cannons],['巨型加农炮',large],
+   ['加农炮 #4',['加农炮 #4']],['小加农炮#4',['加农炮 #4']],['巨型加农炮＃4',['巨型加农炮 #4']],
+   ['农炮',[...cannons,...large]]
+ ]){
+   await search.fill(q)
+   assert.deepEqual((await results.allTextContents()).sort(),[...want].sort(),q)
+ }
+ for(const [oldName,name] of [['小动物发射器','小怪发射器'],['原型部队工坊','原型部队工厂'],['铁矿','铁矿厂']]){
+   await search.fill(oldName)
+   const labels=await results.allTextContents()
+   assert.ok(labels.length>0&&labels.every(l=>l.split(' #')[0]===name),oldName)
+   await search.fill(name)
+   assert.deepEqual(await results.allTextContents(),labels)
+ }
+ await search.clear()
  const editable=p.locator('.rosterItem').filter({hasText:'巨型加农炮 #4'}).first()
  await art(editable,'boom_cannon_lvl6.webp')
  await editable.click()

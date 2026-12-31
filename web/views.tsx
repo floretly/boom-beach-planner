@@ -11,6 +11,7 @@ import {projectQueue,queueKey} from './queuePlan'
 import {emptyWallet} from './boostWallet'
 import {HOUR} from './boost'
 import {ResourceCost} from './ResourceCost'
+import {BUILDINGS} from './catalog'
 
 function ProfileHero({state,open,now,sim}:UI){
  const p=state.profile, pending=state.instances.some(i=>isDue(i,now))
@@ -247,20 +248,29 @@ export function Queue(ui:UI){
 }
 // Legacy labels are searchable, but never used for display or stored in backups.
 const searchAliases:Record<string,string>={
+ cannon:'小加农炮',critter:'小动物发射器',ironmine:'铁矿',
+ engraver:'铭刻工坊',prototroop:'原型部队工坊',
  r_rifleman:'步枪兵',r_heavy:'重机枪兵',r_zooka:'祖卡',r_warrior:'野人',
  r_grenadier:'掷弹兵',r_scorcher:'烧焦者',r_laserranger:'激光兵',
  r_cryoneer:'冷冻兵 冰妹',r_bombardier:'炸弹兵',r_mech:'机甲兵 战争机甲',
  r_artillery:'炮弹',r_flare:'照明弹',r_medkit:'急救包 医疗包',
  r_barrage:'导弹齐射',r_critters:'小动物',r_boommine:'巨型地雷'
 }
+// A full name, optionally followed by an instance number, should select
+// only its own building type. Partial searches still find related names.
+const buildingKeysByName=new Map(BUILDINGS.map(b=>[b.name,b.key]))
+for(const {key} of BUILDINGS)if(searchAliases[key])buildingKeysByName.set(searchAliases[key],key)
 export function Roster(ui:UI){
  const [tab,setTab]=useState(0),[filter,setFilter]=useState('全部状态'),[query,setQuery]=useState(''),[sort,setSort]=useState('默认顺序')
  const {sim,open,state}=ui
  const all=sim.candidates
  const count=all.filter(c=>c.from==null).length
  const term=query.trim().toLowerCase()
+ const named=term.match(/^([^#＃]+?)(?:\s*[#＃]\s*(\d+))?$/)
+ const building=named&&buildingKeysByName.get(named[1])
  function matches(key:string,label:string){
    if(!term)return true
+   if(building)return key===building&&(!named?.[2]||label.endsWith(' #'+named[2]))
    const cat=getDef(key)?.cat
    return label.toLowerCase().includes(term)||cat?.includes(term)||
      searchAliases[key]?.includes(term)||(cat==='战舰能力'&&'战舰技能 炮舰武器'.includes(term))
