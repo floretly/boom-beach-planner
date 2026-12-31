@@ -22,7 +22,6 @@ try{
     for(const part of expected)assert.ok(text.includes(part),part+' missing in '+text)
     return text
   }
-  const exact8=['木材','950,000','石材','850,000','钢材','370,000']
   const short8=['木材','95万','石材','85万','钢材','37万']
   const layout=async()=>{
     for(const width of [320,390,1280]){
@@ -47,7 +46,7 @@ try{
   assert.doesNotMatch(research,/木材|石材|钢材/)
   await layout()
   await find('.running.lab .activityBody').click()
-  await amount(cost('dialog','r_cryoneer',3),['金币','7,600,000'])
+  await amount(cost('dialog','r_cryoneer',3),['金币','760万'])
   await close()
   console.log('PASS Worker and lab costs use different resource types')
 
@@ -57,7 +56,8 @@ try{
   await amount(boom('.entry',9),['135万','111万','70万'])
   await layout()
   await boom('.entry',8).click()
-  await amount(boom('dialog',8),exact8)
+  await amount(boom('dialog',8),short8)
+  assert.match(await boom('dialog',8).getAttribute('aria-label'),/木材95万，石材85万，钢材37万/)
   assert.match(await find('dialog .xp').innerText(),/54/)
   await layout()
   await close()
@@ -74,9 +74,9 @@ try{
   await edit()
   const current=find('dialog input[type=number]').first()
   assert.equal(await current.inputValue(),'6')
-  await amount(boom('dialog',7),['850,000','760,000','330,000'])
+  await amount(boom('dialog',7),['85万','76万','33万'])
   await current.fill('7')
-  await amount(boom('dialog',8),exact8)
+  await amount(boom('dialog',8),short8)
   await current.fill('23')
   assert.equal(await find('dialog .resourceCost').count(),0)
   await current.fill('')
@@ -96,13 +96,13 @@ try{
   const building=await choices.locator('option').evaluateAll(options=>
     options.find(o=>o.textContent.includes('巨型加农炮 #4')).value)
   await choices.selectOption(building)
-  await amount(boom('dialog',8),exact8)
+  await amount(boom('dialog',8),short8)
   await layout()
   await button('只确认完成').click()
   await button('等级管理').click()
   await edit()
   await button('记录开始').click()
-  await amount(boom('dialog',8),exact8)
+  await amount(boom('dialog',8),short8)
   await button('确认已开始').click()
   await button('升级概览').click()
   await amount(boom('.running',8),short8)

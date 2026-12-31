@@ -14,11 +14,11 @@ export function ResourceCost({item,full=false}:{item:{key:string;to:number;from?
  if(!costs.length)return null
  const caption=inProgress?'本次开工花费':'升级所需资源'
  return <span className={'resourceCost'+(full?' costDetail':'')} data-key={key} data-to={to}
-   aria-label={caption+'，'+costs.map(r=>resourceName[r.material]+showAmount(r.amount,true)).join('，')}>
+   aria-label={caption+'，'+costs.map(r=>resourceName[r.material]+showAmount(r.amount)).join('，')}>
     {full&&<span className="costCaption">{caption}</span>}
     {costs.map(({material,amount})=><span key={material} className={'costPart '+material} data-amount={amount}>
       <svg viewBox="0 0 24 24" aria-hidden="true">{art[material]}</svg>
-      <span>{resourceName[material]}</span> <b>{showAmount(amount,full)}</b>
+      <span>{resourceName[material]}</span> <b>{showAmount(amount)}</b>
     </span>)}
  </span>
 }

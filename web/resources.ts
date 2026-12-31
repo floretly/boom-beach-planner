@@ -19,8 +19,8 @@ export function costOf(key:string,to:number):Cost[]{
 }
 
 const numbers=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:0})
-export function showAmount(amount:number,full=false):string{
- if(!full&&amount>=10000&&amount%100===0)return amount/10000+'万'
+export function showAmount(amount:number):string{
+ if(amount>=10000)return amount/10000+'万'
  return numbers.format(amount)
 }
 

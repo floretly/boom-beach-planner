@@ -21,10 +21,12 @@ test('逐项核对花费，未解锁、未知和满级不显示虚构的零值',
  expect(costOf('boomcannon',0)).toEqual([])
 })
 
-test('列表只在可以精确表示时用万，详情保留完整数字',()=>{
+test('资源满一万按万显示，不舍入或补零，不满一万保留原数',()=>{
+ expect(showAmount(10000)).toBe('1万')
  expect(showAmount(950000)).toBe('95万')
- expect(showAmount(950000,true)).toBe('950,000')
+ expect(showAmount(850000)).toBe('85万')
+ expect(showAmount(370000)).toBe('37万')
  expect(showAmount(19500)).toBe('1.95万')
- expect(showAmount(2970001)).toBe('2,970,001')
+ expect(showAmount(2970001)).toBe('297.0001万')
  expect(showAmount(9500)).toBe('9,500')
 })

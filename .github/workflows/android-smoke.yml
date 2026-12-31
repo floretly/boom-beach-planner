@@ -5,7 +5,7 @@ on:
       tag:
         description: Release tag
         required: true
-        default: v1.0.3
+        default: v1.0.4
         type: string
       digest:
         description: Expected APK SHA-256
@@ -23,8 +23,8 @@ jobs:
           persist-credentials: false
       - name: Verify previous and candidate APKs
         env:
-          PREVIOUS_TAG: v1.0.2
-          PREVIOUS_SHA256: cb2598f9832121a52cf0cf0d40bddfa1e12ab75bd4baeccb7d786a6061d4c6bf
+          PREVIOUS_TAG: v1.0.3
+          PREVIOUS_SHA256: 859a0093e7c2a892c3b94705ae4f86b5b709593a718d38c63b37acd37ea4f127
           RELEASE_TAG: ${{ inputs.tag }}
           EXPECTED: ${{ inputs.digest }}
         run: |
