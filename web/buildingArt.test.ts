@@ -4,7 +4,7 @@ import {BUILDINGS,RESEARCH} from './catalog'
 import {buildingImage} from './buildingArt'
 import images from './building-images.json'
 
-test('每类建筑都有独立配图，所有可选等级都能显示，研究仍使用原图标',()=>{
+test('每类建筑都有独立配图，所有可选等级都能显示，研究项目不使用建筑图',()=>{
  expect(Object.keys(images).sort()).toEqual(BUILDINGS.map(x=>x.key).sort())
  const owners=new Map<string,string>()
  for(const {key,levels} of BUILDINGS){

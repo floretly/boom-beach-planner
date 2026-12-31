@@ -1,7 +1,7 @@
 """Smoke-test a signed APK on a fresh, disposable Android emulator.
 
     python3 android/smoke.py path/to/app-release.apk
-    python3 android/smoke.py planner.apk --previous-apk previous.apk --expected-version 1.0.5
+    python3 android/smoke.py planner.apk --previous-apk previous.apk --expected-version 1.0.6
 
 The optional in-place upgrade only touches the older app installed by this run.
 Validate both APK digests before running. Never approve an in-app installation.
@@ -29,7 +29,7 @@ def adb(*args, timeout=30):
     return result.stdout.strip()
 
 
-def run(apk, previous_apk=None, previous_version="1.0.4", expected_version=None):
+def run(apk, previous_apk=None, previous_version="1.0.5", expected_version=None):
     devices = [row.split() for row in adb("devices").splitlines()[1:] if row.strip()]
     if len(devices) != 1 or len(devices[0]) < 2 or devices[0][1] != "device":
         raise RuntimeError("Connect exactly one clean emulator and no other devices.")
@@ -153,7 +153,20 @@ def run(apk, previous_apk=None, previous_version="1.0.4", expected_version=None)
              all(s in t for s in ("管理进度", "木材", "石材", "钢材", "148万", "77万")))
     capture("cost")
     shell("input", "keyevent", "KEYCODE_BACK")
-    nodes = wait_for("Back dismisses resource details", lambda t: home(t) and "管理进度" not in t)
+    wait_for("Back dismisses resource details", lambda t: home(t) and "管理进度" not in t)
+    # The lab follows both workers and is below the first screen on a phone.
+    width, height = map(int, re.findall(r"(\d+)x(\d+)", shell("wm", "size"))[-1])
+    x = str(width // 2)
+    shell("input", "swipe", x, str(height*3//4), x, str(height//3), "650")
+    nodes = wait_for("Research card visible", lambda t: "冷冻兵" in t and "760万" in t)
+    tap(nodes, "冷冻兵")
+    wait_for("Research timer and cost", lambda t:
+             all(s in t for s in ("管理进度", "冷冻兵", "金币", "760万")))
+    capture("research")
+    shell("input", "keyevent", "KEYCODE_BACK")
+    wait_for("Back dismisses research details", lambda t: "冷冻兵" in t and "管理进度" not in t)
+    shell("input", "swipe", x, str(height//5), x, str(height*9//10), "500")
+    nodes = wait_for("Home after research review", home)
     tap(nodes, "设置")
     wait_for("Settings dialog", lambda t: "规划策略" in t and "导出备份" in t)
     capture("settings")
@@ -205,7 +218,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("apk", type=Path)
     parser.add_argument("--previous-apk", type=Path)
-    parser.add_argument("--previous-version", default="1.0.4")
+    parser.add_argument("--previous-version", default="1.0.5")
     parser.add_argument("--expected-version", help="Verify this installed version and check for updates.")
     args = parser.parse_args()
     for path in (args.apk, args.previous_apk):

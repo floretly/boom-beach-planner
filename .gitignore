@@ -21,6 +21,7 @@
 *.zip
 *.png
 !web/buildings/*.png
+!web/research/*.png
 *.pyc
 __pycache__/
 

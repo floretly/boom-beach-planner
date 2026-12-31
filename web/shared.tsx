@@ -1,7 +1,8 @@
 import React, {useEffect,useRef} from 'react'
-import {Anchor,HouseLine,Flask,Hammer,Star,Coins,Binoculars,Shield,FirstAid,Warehouse,Lightning,Flag,ArrowRight,X,Atom,Package,Toolbox,Truck,Target,Boat,Fire,RocketLaunch,TreePalm,Medal,UsersThree,CastleTurret} from '@phosphor-icons/react'
+import {Flask,Hammer,Star,ArrowRight,X,Package,TreePalm} from '@phosphor-icons/react'
 import {BUILDING_MAP,RESEARCH_MAP} from './catalog'
 import {buildingImage} from './buildingArt'
+import researchImages from './research-images.json'
 import type {Candidate,Step,State} from './engine'
 
 export const modes = {sleep:'作息优先',xp:'经验优先', balanced:'均衡发展', offline:'离线匹配'}
@@ -37,14 +38,12 @@ export function getNext(steps:Step[]){
   seen.add(slot(s)); return true
  })
 }
-const art:Record<string, number>={r_cryoneer:2,r_mine:4,r_boommine:4,r_shockmine:4}
-const icons:Record<string,typeof HouseLine>={headquarters:CastleTurret,armory:Flask,sculptor:Medal,weaponlab:Atom,gunboat:Boat,landingcraft:Boat,radar:Binoculars,rocket:RocketLaunch,flamethrower:Fire,shocklauncher:Lightning,machinegun:Target,r_medic:FirstAid,r_medkit:FirstAid,r_tank:Truck,r_laserranger:Lightning,r_barrage:RocketLaunch}
-const families:Record<string,typeof HouseLine>={'核心':Flag,'进攻':Anchor,'防御':Shield,'经济':Coins,'仓库':Warehouse,'其他':Toolbox,'兵种':UsersThree,'战舰技能':Target}
+const researchIcons=new Map(Object.entries(researchImages))
 export function Art({k,level,size=46}:{k:string;level?:number|null;size?:number}){
- const image=buildingImage(k,level)
- if(image)return <span className="sprite buildingArt" data-image={image} style={{width:size,height:size}} aria-hidden="true"/>
- const idx=art[k], Icon=icons[k]??families[getDef(k)?.cat]??Package
- return idx!=null?<span style={{width:size,height:size,backgroundPosition:(idx%3)*50+'% '+Math.floor(idx/3)*100+'%'}} className="sprite" aria-hidden="true"/>:<span className={'symbol '+(research(k)?'green':'')} style={{width:size,height:size}}><Icon size={size*.56} weight="duotone"/></span>
+ const unit=researchIcons.get(k)
+ const image=unit??buildingImage(k,level)
+ if(!image)return <span className="symbol" style={{width:size,height:size}} aria-hidden="true"><Package size={size*.56} weight="duotone"/></span>
+ return <span className={unit?'sprite researchArt':'sprite buildingArt'} data-image={image} style={{width:size,height:size}} aria-hidden="true"/>
 }
 export function Levels({c}:{c:Candidate}){
  return <span className="levels nums"><span>Lv.{c.from}</span><ArrowRight size={14} weight="bold"/><b>Lv.{c.to}</b></span>

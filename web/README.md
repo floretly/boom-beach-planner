@@ -69,7 +69,9 @@ bun run build
 
 `building-images.json` 按建筑和起始等级索引本地配图。工人卡与升级队列显示目标等级的外观，等级管理显示当前等级的外观。缺少某一等级的图片时沿用同类建筑配图。网页构建后执行 `node check-buildings.mjs` 可离线检验图片解码、队列、等级编辑和窄屏显示。
 
-以下两张项目配图由内置 imagegen 生成，已转为 WebP 并嵌入单文件网页。
+`research-images.json` 按研究项目的固定编号匹配 [兵种、战舰能力和地雷配图](research/README.md)，不同等级使用同一图标。可在构建后执行 `node check-research.mjs` 验证全部 23 项的离线显示。建筑和研究配图均内嵌到单文件网页。
+
+以下两张项目配图由内置 imagegen 生成，已转为 WebP。新版页面只在首页使用 island.webp。原型使用过的 sprites.webp 不再打包。
 
 ### island.webp
 

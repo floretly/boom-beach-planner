@@ -7,7 +7,7 @@ def generatedAssets = layout.buildDirectory.dir('generated/plannerAssets')
 def bundlePlanner = tasks.register('bundlePlanner', Exec) {
     workingDir web
     inputs.files(fileTree(web) {
-        include '*.ts', '*.tsx', '*.json', '*.css', '*.webp', 'buildings/*.webp', 'buildings/*.png'
+        include '*.ts', '*.tsx', '*.json', '*.css', 'island.webp', 'buildings/*.webp', 'buildings/*.png', 'research/*.webp', 'research/*.png'
         exclude '*.test.ts'
     })
     outputs.file(new File(web, 'dist/海岛升级助手.html'))
@@ -28,8 +28,8 @@ android {
         applicationId 'com.floretly.islandplanner'
         minSdk 26
         targetSdk 35
-        versionCode 6
-        versionName '1.0.5'
+        versionCode 7
+        versionName '1.0.6'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

@@ -98,7 +98,7 @@ function App(){
    {view==='home'&&updates&&<UpdateNotice ui={ui}/>}
    {view==='home'?<Home {...ui}/>:view==='queue'?<Queue {...ui}/>:<Roster {...ui}/>}
    <footer>海岛奇兵 · 升级规划 <i/> {window.IslandBackup?'进度仅保存在本机':'进度仅保存在此浏览器'} <button onClick={()=>open({type:'settings'})}>备份与恢复</button>
-    <span className="fanNotice">本工具为非官方玩家攻略，未获 Supercell 认可。建筑图来自 Beachapedia，版权归 Supercell 所有。<br/>玩家内容政策见 supercell.com/en/fan-content-policy/</span>
+    <span className="fanNotice">本工具为非官方玩家攻略，未获 Supercell 认可。建筑及研究配图来自 Beachapedia，版权归 Supercell 所有。<br/>玩家内容政策见 supercell.com/en/fan-content-policy/</span>
    </footer>
   </main>
   {sheet&&<Layer ui={ui} sheet={sheet} key={sheet.type}/>}
