@@ -88,7 +88,9 @@ def run(apk):
                 detail = str(exc)[:300]
             time.sleep(1)
         capture("failed")
-        Path("smoke.log").write_text(shell("logcat", "-b", "crash", "-d")[-4000:], encoding="utf-8")
+        Path("smoke.log").write_text(detail + "\n" + (text[:900] if 'text' in locals() else "") + "\n"
+                + shell("logcat", "-b", "crash", "-d")[-4000:] + "\n"
+                + shell("logcat", "-d", "-s", "chromium:E", "chromium:I")[-2500:], encoding="utf-8")
         raise RuntimeError("Timed out: " + name + " (" + detail + ")")
 
     def tap(nodes, name):
@@ -116,6 +118,7 @@ def run(apk):
     capture("home")
     tap(nodes, "设置")
     wait_for("Settings dialog", lambda t: "规划策略" in t and "导出备份" in t)
+    capture("settings")
     shell("input", "keyevent", "KEYCODE_BACK")
     nodes = wait_for("Back dismisses settings, home still rendered", home)
     tap(nodes, "升级队列")

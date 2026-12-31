@@ -57,11 +57,12 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.WHITE);
-        fitSystemBars(root);
         web = new WebView(this);
         root.addView(web, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
+        // PhoneWindow needs a DecorView before it can return the insets controller.
+        fitSystemBars(root);
         WebSettings settings = web.getSettings();
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
@@ -89,7 +90,7 @@ public final class MainActivity extends Activity {
             window.setNavigationBarColor(Color.TRANSPARENT);
             int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
                     | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-            WindowInsetsController controller = window.getInsetsController();
+            WindowInsetsController controller = window.getDecorView().getWindowInsetsController();
             if (controller != null) controller.setSystemBarsAppearance(light, light);
             root.setOnApplyWindowInsetsListener((view, insets) -> {
                 Insets safe = insets.getInsets(WindowInsets.Type.systemBars()
@@ -97,6 +98,7 @@ public final class MainActivity extends Activity {
                 view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
                 return WindowInsets.CONSUMED;
             });
+            root.post(root::requestApplyInsets);
         } else {
             // The decor view handles system insets and adjustResize on older releases.
             window.setStatusBarColor(Color.WHITE);
